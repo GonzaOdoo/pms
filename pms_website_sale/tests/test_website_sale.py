@@ -271,6 +271,8 @@ class TestWebsiteSaleControllers(HttpCase):
         self.assertIn(b'placeholder="dd/mm/aaaa"', response.content)
         self.assertIn(b'value="12/10/2026"', response.content)
         self.assertIn(b'value="15/12/2026"', response.content)
+        self.assertIn(b'id="amu-results-date-picker"', response.content)
+        self.assertIn(b'data-date-picker', response.content)
         self.assertIn(b'name="guest_select"', response.content)
         self.assertIn(b'name="amenity_ids"', response.content)
         self.assertIn(b"Private balcony", response.content)

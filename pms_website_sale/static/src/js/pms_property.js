@@ -53,9 +53,40 @@
         document.querySelectorAll(".amu-date-range").forEach((dateRange) => {
             const startInput = dateRange.querySelector('[name="date_start"]');
             const endInput = dateRange.querySelector('[name="date_end"]');
+            const dateField = dateRange.closest(".amu-search-dates");
+            const picker = dateField.querySelector("[data-date-picker]");
             if (!startInput || !endInput) {
                 return;
             }
+            if (!picker) {
+                return;
+            }
+
+            const monthLabel = picker.querySelector("[data-date-month]");
+            const dateStatus = picker.querySelector("[data-date-status]");
+            const daysGrid = picker.querySelector("[data-date-days]");
+            const previousButton = picker.querySelector("[data-date-previous]");
+            const nextButton = picker.querySelector("[data-date-next]");
+            const clearButton = picker.querySelector("[data-date-clear]");
+            const monthNames = [
+                "enero",
+                "febrero",
+                "marzo",
+                "abril",
+                "mayo",
+                "junio",
+                "julio",
+                "agosto",
+                "septiembre",
+                "octubre",
+                "noviembre",
+                "diciembre",
+            ];
+            let activeInput = startInput;
+            let visibleMonth = new Date();
+            visibleMonth.setDate(1);
+            visibleMonth.setHours(0, 0, 0, 0);
+            let skipFocusOpen = false;
 
             const parseDate = (value) => {
                 const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
@@ -77,7 +108,20 @@
                 return date;
             };
 
-            const updateDateLimits = () => {
+            const formatDate = (date) =>
+                [
+                    String(date.getDate()).padStart(2, "0"),
+                    String(date.getMonth() + 1).padStart(2, "0"),
+                    date.getFullYear(),
+                ].join("/");
+
+            const addDays = (date, days) => {
+                const result = new Date(date);
+                result.setDate(result.getDate() + days);
+                return result;
+            };
+
+            function updateDateLimits() {
                 startInput.setCustomValidity("");
                 endInput.setCustomValidity("");
                 const startValue = startInput.value.trim();
@@ -109,10 +153,234 @@
                         );
                     }
                 }
+            }
+
+            const setExpandedInput = () => {
+                startInput.setAttribute(
+                    "aria-expanded",
+                    String(!picker.hidden && activeInput === startInput)
+                );
+                endInput.setAttribute(
+                    "aria-expanded",
+                    String(!picker.hidden && activeInput === endInput)
+                );
             };
 
-            startInput.addEventListener("input", updateDateLimits);
-            endInput.addEventListener("input", updateDateLimits);
+            const closePicker = (returnFocus) => {
+                picker.hidden = true;
+                setExpandedInput();
+                if (returnFocus && document.activeElement !== activeInput) {
+                    skipFocusOpen = true;
+                    activeInput.focus();
+                }
+            };
+
+            function renderCalendar() {
+                const year = visibleMonth.getFullYear();
+                const month = visibleMonth.getMonth();
+                const firstDay = new Date(year, month, 1);
+                const dayCount = new Date(year, month + 1, 0).getDate();
+                const leadingDays = (firstDay.getDay() + 6) % 7;
+                const startDate = parseDate(startInput.value);
+                const endDate = parseDate(endInput.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const minimumDate =
+                    activeInput === startInput
+                        ? today
+                        : addDays(startDate || today, 1);
+                const maximumDate =
+                    activeInput === startInput && endDate
+                        ? addDays(endDate, -1)
+                        : null;
+
+                monthLabel.textContent = `${
+                    monthNames[month][0].toLocaleUpperCase() +
+                    monthNames[month].slice(1)
+                } ${year}`;
+                dateStatus.textContent =
+                    activeInput === startInput
+                        ? "Elegí la fecha de entrada"
+                        : "Elegí la fecha de salida";
+                daysGrid.replaceChildren();
+
+                for (let index = 0; index < leadingDays; index += 1) {
+                    const blankDay = document.createElement("span");
+                    blankDay.setAttribute("aria-hidden", "true");
+                    daysGrid.append(blankDay);
+                }
+
+                for (let day = 1; day <= dayCount; day += 1) {
+                    const date = new Date(year, month, day);
+                    const button = document.createElement("button");
+                    const timestamp = date.getTime();
+                    const isStart = startDate && timestamp === startDate.getTime();
+                    const isEnd = endDate && timestamp === endDate.getTime();
+                    const inRange =
+                        startDate &&
+                        endDate &&
+                        timestamp > startDate.getTime() &&
+                        timestamp < endDate.getTime();
+                    const isToday = timestamp === today.getTime();
+
+                    button.type = "button";
+                    button.className = "amu-date-picker-day";
+                    button.textContent = String(day);
+                    button.dataset.dateTimestamp = String(timestamp);
+                    button.setAttribute("aria-pressed", String(isStart || isEnd));
+                    button.setAttribute(
+                        "aria-label",
+                        `${day} de ${monthNames[month]} de ${year}`
+                    );
+                    button.disabled =
+                        date < minimumDate ||
+                        (maximumDate && date > maximumDate);
+                    if (isStart) {
+                        button.classList.add("is-range-start");
+                    }
+                    if (isEnd) {
+                        button.classList.add("is-range-end");
+                    }
+                    if (inRange) {
+                        button.classList.add("is-in-range");
+                    }
+                    if (isToday) {
+                        button.classList.add("is-today");
+                    }
+                    daysGrid.append(button);
+                }
+
+                const trailingDays = (7 - ((leadingDays + dayCount) % 7)) % 7;
+                for (let index = 0; index < trailingDays; index += 1) {
+                    const blankDay = document.createElement("span");
+                    blankDay.setAttribute("aria-hidden", "true");
+                    daysGrid.append(blankDay);
+                }
+
+                const currentMonth = new Date(today.getFullYear(), today.getMonth());
+                previousButton.disabled = visibleMonth <= currentMonth;
+            }
+
+            function openPicker(input) {
+                activeInput = input;
+                const selectedDate =
+                    parseDate(input.value) || parseDate(startInput.value) || new Date();
+                visibleMonth = new Date(
+                    selectedDate.getFullYear(),
+                    selectedDate.getMonth(),
+                    1
+                );
+                picker.hidden = false;
+                setExpandedInput();
+                renderCalendar();
+            }
+
+            function selectDate(date) {
+                if (activeInput === startInput) {
+                    startInput.value = formatDate(date);
+                    const currentEnd = parseDate(endInput.value);
+                    if (!currentEnd || currentEnd <= date) {
+                        endInput.value = "";
+                        activeInput = endInput;
+                        visibleMonth = new Date(
+                            date.getFullYear(),
+                            date.getMonth(),
+                            1
+                        );
+                        updateDateLimits();
+                        setExpandedInput();
+                        renderCalendar();
+                        endInput.focus();
+                        return;
+                    }
+                } else {
+                    const currentStart = parseDate(startInput.value);
+                    if (!currentStart) {
+                        startInput.value = formatDate(date);
+                        endInput.value = "";
+                        visibleMonth = new Date(
+                            date.getFullYear(),
+                            date.getMonth(),
+                            1
+                        );
+                        updateDateLimits();
+                        renderCalendar();
+                        return;
+                    }
+                    endInput.value = formatDate(date);
+                }
+
+                updateDateLimits();
+                closePicker(true);
+            }
+
+            daysGrid.addEventListener("click", (event) => {
+                const dayButton = event.target.closest("[data-date-timestamp]");
+                if (dayButton && !dayButton.disabled) {
+                    selectDate(new Date(Number(dayButton.dataset.dateTimestamp)));
+                }
+            });
+
+            [startInput, endInput].forEach((input) => {
+                input.addEventListener("focus", () => {
+                    if (skipFocusOpen) {
+                        skipFocusOpen = false;
+                        return;
+                    }
+                    openPicker(input);
+                });
+                input.addEventListener("click", () => {
+                    if (picker.hidden) {
+                        openPicker(input);
+                    }
+                });
+                input.addEventListener("input", () => {
+                    updateDateLimits();
+                    if (!picker.hidden) {
+                        renderCalendar();
+                    }
+                });
+                input.addEventListener("keydown", (event) => {
+                    if (event.key === "Escape") {
+                        closePicker(true);
+                    }
+                });
+            });
+
+            previousButton.addEventListener("click", () => {
+                visibleMonth = new Date(
+                    visibleMonth.getFullYear(),
+                    visibleMonth.getMonth() - 1,
+                    1
+                );
+                renderCalendar();
+            });
+            nextButton.addEventListener("click", () => {
+                visibleMonth = new Date(
+                    visibleMonth.getFullYear(),
+                    visibleMonth.getMonth() + 1,
+                    1
+                );
+                renderCalendar();
+            });
+            clearButton.addEventListener("click", () => {
+                startInput.value = "";
+                endInput.value = "";
+                activeInput = startInput;
+                updateDateLimits();
+                closePicker(true);
+            });
+            picker.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    closePicker(true);
+                }
+            });
+            document.addEventListener("click", (event) => {
+                if (!dateField.contains(event.target)) {
+                    closePicker();
+                }
+            });
+
             updateDateLimits();
         });
 
