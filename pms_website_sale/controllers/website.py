@@ -360,7 +360,7 @@ class WebsiteSale(WebsiteSale):
             pricelist=pricelist.id, partner=request.env.user.partner_id
         )
 
-        Property = request.env["pms.property"].with_context(bin_size=True)
+        Property = request.env["pms.property"].sudo().with_context(bin_size=True)
 
         search_property = Property.search(domain, order="name asc")
         url = "/property"
