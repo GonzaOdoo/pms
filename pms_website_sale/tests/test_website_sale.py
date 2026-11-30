@@ -167,7 +167,7 @@ class TestWebsiteSaleControllers(HttpCase):
         suggestions = json.loads(suggestions_response.content)
         self.assertIn(
             {
-                "label": f"{country.name}, {state.name}",
+                "label": state.name,
                 "country_id": country.id,
                 "state_id": state.id,
                 "city": "",
@@ -179,7 +179,7 @@ class TestWebsiteSaleControllers(HttpCase):
             "/property?"
             + urlencode(
                 {
-                    "search": f"{country.name}, {state.name}",
+                    "search": state.name,
                     "location_country_id": country.id,
                     "location_state_id": state.id,
                 }
@@ -193,7 +193,7 @@ class TestWebsiteSaleControllers(HttpCase):
             "/property?"
             + urlencode(
                 {
-                    "search": f"{country.name}, {state.name}, Boston",
+                    "search": f"{state.name}, Boston",
                     "location_country_id": country.id,
                     "location_state_id": state.id,
                     "location_city": "Boston",

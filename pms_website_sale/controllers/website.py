@@ -357,11 +357,13 @@ class WebsiteSale(WebsiteSale):
             key = (country.id, state.id, city.casefold())
             if key in locations:
                 continue
-            parts = [country.name]
+            parts = []
             if state:
                 parts.append(state.name)
             if city:
                 parts.append(city)
+            if not parts:
+                continue
             locations[key] = {
                 "label": ", ".join(parts),
                 "country_id": country.id,
