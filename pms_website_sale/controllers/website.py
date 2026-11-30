@@ -522,6 +522,18 @@ class WebsiteSale(WebsiteSale):
             )
         search_date_start = post.get("date_start", "")
         search_date_end = post.get("date_end", "")
+        parsed_start = (
+            self._parse_search_date(search_date_start)
+            if search_date_start
+            else None
+        )
+        parsed_end = (
+            self._parse_search_date(search_date_end) if search_date_end else None
+        )
+        if parsed_start:
+            search_date_start = parsed_start.strftime("%d/%m/%Y")
+        if parsed_end:
+            search_date_end = parsed_end.strftime("%d/%m/%Y")
         if not search_date_start and not search_date_end and post.get("date_range"):
             date_range = post["date_range"].split(" - ", 1)
             if len(date_range) != 2:
@@ -538,7 +550,7 @@ class WebsiteSale(WebsiteSale):
                 ]
                 if all(parsed_dates):
                     search_date_start, search_date_end = [
-                        parsed_date.strftime("%Y-%m-%d")
+                        parsed_date.strftime("%d/%m/%Y")
                         for parsed_date in parsed_dates
                     ]
         has_detailed_occupancy = "adults" in post or "children" in post

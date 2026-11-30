@@ -75,14 +75,16 @@
                             <div class="amu-date-range">
                                 <input
                                     id="amu-search-dates"
-                                    type="date"
+                                    type="text"
                                     name="date_start"
+                                    placeholder="dd/mm/aaaa"
                                     aria-label="Fecha de entrada"
                                 />
                                 <span class="amu-date-range-separator" aria-hidden="true">—</span>
                                 <input
-                                    type="date"
+                                    type="text"
                                     name="date_end"
+                                    placeholder="dd/mm/aaaa"
                                     aria-label="Fecha de salida"
                                 />
                             </div>

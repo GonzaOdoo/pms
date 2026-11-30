@@ -506,6 +506,7 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertIn(b'name="search"', response.content)
         self.assertIn(b'data-location-search', response.content)
         self.assertIn(b'name="location_country_id"', response.content)
+        self.assertIn(b'placeholder="dd/mm/aaaa"', response.content)
         self.assertIn(b'name="date_range"', response.content)
         self.assertIn(b'name="guest_select"', response.content)
         self.assertIn(b"amu-occupancy-popover", response.content)

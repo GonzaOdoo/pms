@@ -57,27 +57,62 @@
                 return;
             }
 
-            const formatDate = (date) =>
-                [
-                    date.getFullYear(),
-                    String(date.getMonth() + 1).padStart(2, "0"),
-                    String(date.getDate()).padStart(2, "0"),
-                ].join("-");
-            const addDays = (value, days) => {
-                const date = value ? new Date(`${value}T00:00:00`) : new Date();
-                date.setDate(date.getDate() + days);
-                return formatDate(date);
-            };
-            const updateDateLimits = () => {
-                startInput.min = formatDate(new Date());
-                endInput.min = addDays(startInput.value, 1);
-                startInput.max = endInput.value
-                    ? addDays(endInput.value, -1)
-                    : "";
+            const parseDate = (value) => {
+                const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
+                if (!match) {
+                    return null;
+                }
+                const date = new Date(
+                    Number(match[3]),
+                    Number(match[2]) - 1,
+                    Number(match[1])
+                );
+                if (
+                    date.getFullYear() !== Number(match[3]) ||
+                    date.getMonth() !== Number(match[2]) - 1 ||
+                    date.getDate() !== Number(match[1])
+                ) {
+                    return null;
+                }
+                return date;
             };
 
-            startInput.addEventListener("change", updateDateLimits);
-            endInput.addEventListener("change", updateDateLimits);
+            const updateDateLimits = () => {
+                startInput.setCustomValidity("");
+                endInput.setCustomValidity("");
+                const startValue = startInput.value.trim();
+                const endValue = endInput.value.trim();
+                const startDate = startValue ? parseDate(startValue) : null;
+                const endDate = endValue ? parseDate(endValue) : null;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (startValue && !startDate) {
+                    startInput.setCustomValidity(
+                        "Ingresá la fecha como dd/mm/aaaa."
+                    );
+                } else if (startDate && startDate < today) {
+                    startInput.setCustomValidity(
+                        "La fecha de entrada no puede ser anterior a hoy."
+                    );
+                }
+                if (endValue && !endDate) {
+                    endInput.setCustomValidity(
+                        "Ingresá la fecha como dd/mm/aaaa."
+                    );
+                } else if (endDate) {
+                    const earliestEnd = new Date(startDate || today);
+                    earliestEnd.setDate(earliestEnd.getDate() + 1);
+                    if (endDate < earliestEnd) {
+                        endInput.setCustomValidity(
+                            "La fecha de salida debe ser posterior a la entrada."
+                        );
+                    }
+                }
+            };
+
+            startInput.addEventListener("input", updateDateLimits);
+            endInput.addEventListener("input", updateDateLimits);
             updateDateLimits();
         });
 
