@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 from werkzeug.exceptions import NotFound
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import HttpCase
 
 from odoo.addons.pms_base.tests.common import PmsBaseCase
@@ -297,7 +297,7 @@ class TestPmsWebsiteController(PmsBaseCase):
         self.property.is_published = False
         with self._mock_request(website_module):
             with self.assertRaises(NotFound):
-                controller.product(self.property)
+                controller.product(self.env["ir.http"]._slug(self.property))
 
     def test_product_page_render(self):
         from ..controllers import website as website_module
@@ -306,7 +306,9 @@ class TestPmsWebsiteController(PmsBaseCase):
         with patch("odoo.http.Response.load", lambda result: result):
             with self._mock_request(website_module, render=True) as mock_request:
                 result = controller.product(
-                    self.property, category="category", search="search"
+                    self.env["ir.http"]._slug(self.property),
+                    category="category",
+                    search="search",
                 )
                 mock_request.render.assert_called_once()
                 args, _kwargs = mock_request.render.call_args
@@ -517,6 +519,20 @@ class TestPmsWebsiteHttp(HttpCase):
         response = self.url_open(self.property.website_url)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Published Property", response.content)
+
+    def test_property_page_public_without_company_access(self):
+        company = self.env["res.company"].create({"name": "Private Property Company"})
+        property_rec = self._create_published_property(
+            "Company Property", "Buenos Aires"
+        )
+        property_rec.company_id = company
+
+        with self.assertRaises(AccessError):
+            property_rec.with_user(self.env.ref("base.public_user")).read(["name"])
+
+        response = self.url_open(property_rec.website_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Company Property", response.content)
 
     def test_property_page_amenities(self):
         main_amenity = self.env["pms.amenity"].create(

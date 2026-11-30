@@ -202,17 +202,21 @@ class Website(Website):
         )
 
     @http.route(
-        ['/property/<model("pms.property"):pms_property>'],
+        ["/property/<string:property_slug>"],
         type="http",
         auth="public",
         website=True,
         sitemap=True,
     )
-    def product(self, pms_property, category="", search="", **kwargs):
+    def product(self, property_slug, category="", search="", **kwargs):
+        try:
+            property_id = int(property_slug.rsplit("-", 1)[-1])
+        except ValueError:
+            raise NotFound() from None
         published_property = request.env["pms.property"].sudo().search(
             Domain.AND(
                 [
-                    [("id", "=", pms_property.id)],
+                    [("id", "=", property_id)],
                     self._get_published_properties_domain(),
                 ]
             ),
