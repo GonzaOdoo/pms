@@ -22,6 +22,7 @@
         "web.assets_frontend": [
             "pms_website_portal/static/src/css/panel.css",
             "pms_website_portal/static/src/scss/panel_theme.scss",
+            "pms_website_portal/static/src/js/property_address.js",
         ],
     },
     "installable": True,

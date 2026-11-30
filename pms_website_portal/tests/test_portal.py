@@ -143,6 +143,57 @@ class TestProviderPortal(HttpCase):
         self.assertFalse(prop.accommodation_type_ids)
         self.assertFalse(prop.reservation_ids.accommodation_type_id)
 
+    def test_property_address_country_and_state_are_editable(self):
+        state = self.env["res.country.state"].search([], limit=1)
+        self.assertTrue(state)
+        country = state.country_id
+
+        prop = self.mutual["a"]["prop"]
+        response = self._get(f"/my/properties/{prop.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('name="country_id"', response.text)
+        self.assertIn('name="state_id"', response.text)
+
+        response = self._post(
+            "/my/properties/save",
+            {
+                "property_id": prop.id,
+                "name": prop.name,
+                "street": "Calle 2",
+                "city": "Salta",
+                "zip": "4400",
+                "country_id": str(country.id),
+                "state_id": str(state.id),
+                "area": "80",
+                "no_of_guests": "4",
+                "min_nights": "1",
+                "max_nights": "30",
+            },
+        )
+        self.assertEqual(response.status_code, 303)
+        prop.invalidate_recordset()
+        self.assertEqual(prop.country_id, country)
+        self.assertEqual(prop.state_id, state)
+
+        draft = self._start_wizard("Propiedad con ubicación", "house")
+        response = self._get(f"/my/properties/{draft.id}/wizard/address")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('name="country_id"', response.text)
+        self.assertIn('name="state_id"', response.text)
+        response = self._post(
+            f"/my/properties/{draft.id}/wizard/address/save",
+            {
+                "street": "Calle 3",
+                "city": "Salta",
+                "country_id": str(country.id),
+                "state_id": str(state.id),
+            },
+        )
+        self.assertEqual(response.status_code, 303)
+        draft.invalidate_recordset()
+        self.assertEqual(draft.country_id, country)
+        self.assertEqual(draft.state_id, state)
+
     def test_hotel_wizard_creates_type_then_rooms_and_rate(self):
         prop = self._start_wizard("Hotel Nuevo", "hotel")
         self._post(

@@ -1,5 +1,6 @@
 import base64
 import io
+import json
 import logging
 import math
 import os
@@ -164,6 +165,35 @@ class ProviderPanel(http.Controller):
         )
         values.update(extra)
         return values
+
+    def _address_form_values(self, prop):
+        country_model = request.env["res.country"].sudo()
+        state_model = request.env["res.country.state"].sudo()
+        return {
+            "countries": country_model.search([], order="name"),
+            "states": state_model.search(
+                [("country_id", "=", prop.country_id.id)], order="name"
+            )
+            if prop.country_id
+            else state_model,
+        }
+
+    def _address_location_vals(self, post):
+        country_id = _to_int(post.get("country_id"))
+        state_id = _to_int(post.get("state_id"))
+        if country_id is None or state_id is None:
+            return None
+
+        country = request.env["res.country"].sudo().browse(country_id).exists()
+        state = request.env["res.country.state"].sudo().browse(state_id).exists()
+        if (country_id and not country) or (state_id and not state):
+            return None
+        if state and (not country or state.country_id != country):
+            return None
+        return {
+            "country_id": country.id or False,
+            "state_id": state.id or False,
+        }
 
     def _save_property_images(self, prop, uploads):
         files = [upload for upload in uploads if upload and upload.filename]
@@ -346,6 +376,8 @@ class ProviderPanel(http.Controller):
             values["amenities"] = request.env["pms.amenity"].search(
                 [("active", "=", True)], order="name"
             )
+        elif step == "address":
+            values.update(self._address_form_values(prop))
         return request.render(
             "pms_website_portal.page_property_wizard_step",
             values,
@@ -378,6 +410,10 @@ class ProviderPanel(http.Controller):
                 "city": (post.get("city") or "").strip(),
                 "zip": (post.get("zip") or "").strip(),
             }
+            location_vals = self._address_location_vals(post)
+            if location_vals is None:
+                return self._redirect(self._wizard_path(prop, step), "error")
+            vals.update(location_vals)
             _logger.info(vals)
             if not vals["street"] or not vals["city"]:
                 return self._redirect(self._wizard_path(prop, step), "error")
@@ -564,7 +600,39 @@ class ProviderPanel(http.Controller):
             return request.redirect(self._wizard_path(prop))
         return request.render(
             "pms_website_portal.page_property_form",
-            self._values("properties", prop.name, prop=prop),
+            self._values(
+                "properties",
+                prop.name,
+                prop=prop,
+                **self._address_form_values(prop),
+            ),
+        )
+
+    @http.route(
+        "/my/properties/states",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["GET"],
+    )
+    def property_states(self, country_id=0, **kw):
+        if not _is_provider():
+            return request.not_found()
+        country_id = _to_int(country_id)
+        country = (
+            request.env["res.country"].sudo().browse(country_id).exists()
+            if country_id
+            else None
+        )
+        if country_id is None or (country_id and not country):
+            return request.not_found()
+        states = request.env["res.country.state"].sudo().search(
+            [("country_id", "=", country.id if country else False)],
+            order="name",
+        )
+        return request.make_response(
+            json.dumps([{"id": state.id, "name": state.name} for state in states]),
+            headers=[("Content-Type", "application/json")],
         )
 
     @http.route(
@@ -613,6 +681,10 @@ class ProviderPanel(http.Controller):
             # pms_sale rechaza toda reserva si max_nights es 0 (valor por defecto)
             "max_nights": max_nights or 30,
         }
+        location_vals = self._address_location_vals(post)
+        if location_vals is None:
+            return self._redirect("/my/properties", "error")
+        vals.update(location_vals)
         if not name or any(value is None for value in vals.values()):
             return self._redirect("/my/properties", "error")
         property_id = _to_int(property_id)

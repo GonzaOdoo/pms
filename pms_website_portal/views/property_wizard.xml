@@ -134,6 +134,43 @@
                             Código postal
                             <input name="zip" t-att-value="prop.zip" />
                         </label>
+                        <label>
+                            País
+                            <select
+                                name="country_id"
+                                class="ts-country-select"
+                                data-states-url="/my/properties/states"
+                            >
+                                <option value="">Seleccionar país</option>
+                                <option
+                                    t-foreach="countries"
+                                    t-as="country"
+                                    t-att-value="country.id"
+                                    t-att-selected="prop.country_id == country"
+                                    t-out="country.name"
+                                />
+                            </select>
+                        </label>
+                        <label>
+                            Estado/Provincia
+                            <select
+                                name="state_id"
+                                class="ts-state-select"
+                                t-att-disabled="not prop.country_id or not states"
+                            >
+                                <option value="">Seleccionar estado/provincia</option>
+                                <option
+                                    t-foreach="states"
+                                    t-as="state"
+                                    t-att-value="state.id"
+                                    t-att-selected="prop.state_id == state"
+                                    t-out="state.name"
+                                />
+                            </select>
+                            <span class="ts-muted ts-location-error" hidden="hidden">
+                                No se pudieron cargar los estados/provincias.
+                            </span>
+                        </label>
                         <div class="ts-wide ts-form-actions">
                             <button type="submit" class="ts-btn">Guardar y continuar</button>
                         </div>
