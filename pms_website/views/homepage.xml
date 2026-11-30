@@ -51,6 +51,23 @@
                                 type="search"
                                 name="search"
                                 placeholder="¿A dónde querés ir?"
+                                autocomplete="off"
+                                data-location-search=""
+                                data-locations-url="/property/locations"
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-controls="amu-home-location-suggestions"
+                            />
+                            <input type="hidden" name="location_country_id" />
+                            <input type="hidden" name="location_state_id" />
+                            <input type="hidden" name="location_city" />
+                            <div
+                                id="amu-home-location-suggestions"
+                                class="amu-location-suggestions"
+                                data-location-suggestions=""
+                                role="group"
+                                aria-label="Destinos sugeridos"
+                                hidden="hidden"
                             />
                         </div>
                         <div class="amu-search-field amu-search-dates">

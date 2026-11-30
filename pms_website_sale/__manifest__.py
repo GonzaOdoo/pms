@@ -24,6 +24,7 @@
         "web.assets_frontend": [
             "pms_website_sale/static/src/js/pms_property.js",
             "pms_website_sale/static/src/js/pms_property_booking.js",
+            "pms_website_sale/static/src/js/property_location_search.js",
         ],
         "web.assets_tests": [
             "pms_website_sale/static/tests/tours/pms_website_sale_tour.test.js",

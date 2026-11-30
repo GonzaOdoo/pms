@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import json
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
 from odoo.tests import HttpCase, tagged
 
@@ -139,6 +140,70 @@ class TestWebsiteSaleControllers(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Website Sale Property", response.content)
 
+    def test_location_suggestions_and_search_without_city(self):
+        state = self.env["res.country.state"].search([], limit=1)
+        self.assertTrue(state)
+        country = state.country_id
+        self.property.write(
+            {"country_id": country.id, "state_id": state.id}
+        )
+        cityless_property = self.env["pms.property"].create(
+            {
+                "name": "Property Without City",
+                "owner_id": self.partner_owner.id,
+                "website_id": self.website.id,
+                "is_published": True,
+                "country_id": country.id,
+                "state_id": state.id,
+                "no_of_guests": 6,
+                "min_nights": 1,
+                "max_nights": 14,
+            }
+        )
+        self.authenticate(None, None)
+
+        suggestions_response = self.url_open("/property/locations")
+        self.assertEqual(suggestions_response.status_code, 200)
+        suggestions = json.loads(suggestions_response.content)
+        self.assertIn(
+            {
+                "label": f"{country.name}, {state.name}",
+                "country_id": country.id,
+                "state_id": state.id,
+                "city": "",
+            },
+            suggestions,
+        )
+
+        response = self.url_open(
+            "/property?"
+            + urlencode(
+                {
+                    "search": f"{country.name}, {state.name}",
+                    "location_country_id": country.id,
+                    "location_state_id": state.id,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(cityless_property.name.encode(), response.content)
+        self.assertNotIn(b"Website Sale Property", response.content)
+
+        response = self.url_open(
+            "/property?"
+            + urlencode(
+                {
+                    "search": f"{country.name}, {state.name}, Boston",
+                    "location_country_id": country.id,
+                    "location_state_id": state.id,
+                    "location_city": "Boston",
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Website Sale Property", response.content)
+        self.assertNotIn(cityless_property.name.encode(), response.content)
+
     def test_property_search_by_guest_count(self):
         self.authenticate(None, None)
         response = self.url_open("/property?guest_select=6")
@@ -197,6 +262,10 @@ class TestWebsiteSaleControllers(HttpCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'name="search"', response.content)
+        self.assertIn(b'data-location-search', response.content)
+        self.assertIn(b'name="location_country_id"', response.content)
+        self.assertIn(b'name="location_state_id"', response.content)
+        self.assertIn(b'name="location_city"', response.content)
         self.assertIn(b'name="date_start"', response.content)
         self.assertIn(b'name="date_end"', response.content)
         self.assertIn(b'name="guest_select"', response.content)

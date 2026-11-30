@@ -1,10 +1,12 @@
 # Copyright (c) 2021 Gray Matter Logic
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import json
 import math
 import re
 from datetime import datetime
 
 from odoo import _, http
+from odoo.fields import Domain
 from odoo.http import request
 
 from odoo.addons.pms_website.controllers.website import Website as PmsPropertyWebsite
@@ -91,7 +93,29 @@ class WebsiteSale(WebsiteSale):
     def _get_property_search_domain(self, search, category, guest, args):
         domain = []
         domain += [("is_published", "=", True)]
-        if search:
+        location_country_id = self._positive_int(args.get("location_country_id"))
+        location_state_id = self._positive_int(args.get("location_state_id"))
+        location_city = (args.get("location_city") or "").strip()
+        country = (
+            request.env["res.country"].sudo().browse(location_country_id).exists()
+            if location_country_id
+            else None
+        )
+        state = (
+            request.env["res.country.state"].sudo().browse(location_state_id).exists()
+            if location_state_id
+            else None
+        )
+        has_selected_location = bool(
+            country
+            and (not location_state_id or (state and state.country_id == country))
+        )
+        if has_selected_location:
+            domain.append(("country_id", "=", country.id))
+            if state:
+                domain.append(("state_id", "=", state.id))
+            domain.append(("city", "=", location_city or False))
+        elif search:
             domain += [("city", "ilike", search)]
         property_type = args.get("property_type")
         if property_type in ("house", "hotel"):
@@ -299,6 +323,69 @@ class WebsiteSale(WebsiteSale):
         domain += [("id", "in", available_property_ids)]
         return domain
 
+    @staticmethod
+    def _positive_int(value):
+        try:
+            parsed = int(value or 0)
+        except (TypeError, ValueError):
+            return 0
+        return parsed if parsed > 0 else 0
+
+    def _get_location_suggestions(self):
+        domain = Domain.AND(
+            [
+                [
+                    ("is_published", "=", True),
+                    ("setup_state", "=", "ready"),
+                    ("property_child_ids", "=", False),
+                ],
+                request.env.website.website_domain(),
+            ]
+        )
+        properties = request.env["pms.property"].sudo().search(
+            domain, order="country_id, state_id, city, name"
+        )
+        locations = {}
+        for property_rec in properties:
+            country = property_rec.country_id
+            if not country:
+                continue
+            state = property_rec.state_id
+            if state and state.country_id != country:
+                continue
+            city = (property_rec.city or "").strip()
+            key = (country.id, state.id, city.casefold())
+            if key in locations:
+                continue
+            parts = [country.name]
+            if state:
+                parts.append(state.name)
+            if city:
+                parts.append(city)
+            locations[key] = {
+                "label": ", ".join(parts),
+                "country_id": country.id,
+                "state_id": state.id or 0,
+                "city": city,
+            }
+        return sorted(
+            locations.values(), key=lambda location: location["label"].casefold()
+        )
+
+    @http.route(
+        "/property/locations",
+        type="http",
+        auth="public",
+        website=True,
+        methods=["GET"],
+        sitemap=False,
+    )
+    def property_locations(self, **kwargs):
+        return request.make_response(
+            json.dumps(self._get_location_suggestions()),
+            headers=[("Content-Type", "application/json")],
+        )
+
     def _get_pricelist_context(self):
         pricelist_context = dict(request.env.context)
         pricelist = request.pricelist
@@ -480,6 +567,13 @@ class WebsiteSale(WebsiteSale):
             {
                 "category": category,
                 "search_city": search,
+                "location_country_id": self._positive_int(
+                    post.get("location_country_id")
+                ),
+                "location_state_id": self._positive_int(
+                    post.get("location_state_id")
+                ),
+                "location_city": post.get("location_city", ""),
                 "search_guest": (
                     adults_for_form + children_for_form
                     if has_detailed_occupancy
