@@ -162,7 +162,7 @@
                                     </div>
                                 </div>
                                 <div class="amu-occupancy-row">
-                                    <span>Niños</span>
+                                    <span>Niños(Menores de 13 años)</span>
                                     <div class="amu-occupancy-stepper">
                                         <button type="button" data-occupancy-stepper="children" data-step="-1" aria-label="Quitar un niño">−</button>
                                         <span data-occupancy-count="children">0</span>

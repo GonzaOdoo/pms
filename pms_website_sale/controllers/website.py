@@ -815,6 +815,23 @@ class PmsWebsiteSale(PmsPropertyWebsite):
         )
         return max(physical_room_count - booked_room_count, 0)
 
+    def _get_available_hotel_rooms(
+        self, property_rec, accommodation_type, start, end
+    ):
+        Reservation = request.env["pms.reservation"].sudo()
+        rooms = request.env["pms.room"].sudo().search(
+            [
+                ("property_id", "=", property_rec.id),
+                ("accommodation_type_id", "=", accommodation_type.id),
+                ("active", "=", True),
+            ]
+        )
+        overlapping_room_ids = Reservation.search(
+            Reservation._get_active_overlap_domain(property_rec.id, start, end)
+            + [("room_id", "in", rooms.ids)]
+        ).mapped("room_id").ids
+        return rooms.filtered(lambda room: room.id not in overlapping_room_ids)
+
     def _resolve_hotel_room_selection(
         self, property_rec, accommodation_type_id, reservation_type_id=None
     ):
@@ -874,6 +891,7 @@ class PmsWebsiteSale(PmsPropertyWebsite):
     def _create_hotel_booking(self, property_rec, accommodations, start, end):
         if not isinstance(accommodations, list) or not accommodations:
             return {"error": _("Select at least one room type")}
+        Reservation = request.env["pms.reservation"].sudo()
         booking_plan = []
         seen_types = set()
         for selection in accommodations:
@@ -901,8 +919,13 @@ class PmsWebsiteSale(PmsPropertyWebsite):
             )
             if available_count < len(rooms):
                 return {"error": _("Not enough rooms are available for those dates")}
+            available_rooms = self._get_available_hotel_rooms(
+                property_rec, accommodation_type, start, end
+            )
+            if len(available_rooms) < len(rooms):
+                return {"error": _("Not enough rooms are available for those dates")}
             max_guests = room_option["max_guests"]
-            for room in rooms:
+            for room, assigned_room in zip(rooms, available_rooms):
                 if not isinstance(room, dict):
                     return {"error": _("Invalid guest details")}
                 room_guests = room.get("guests")
@@ -938,11 +961,11 @@ class PmsWebsiteSale(PmsPropertyWebsite):
                 booking_plan.append(
                     {
                         "option": room_option,
+                        "room_id": assigned_room.id,
                         "guests": guests,
                     }
                 )
 
-        Reservation = request.env["pms.reservation"].sudo()
         stage_booked = request.env.ref("pms_sale.pms_stage_booked")
         reservations = []
         duration = (end - start).days
@@ -953,6 +976,7 @@ class PmsWebsiteSale(PmsPropertyWebsite):
                     "property_id": property_rec.id,
                     "reservation_type_id": room_option["offer"].id,
                     "accommodation_type_id": room_option["accommodation_type"].id,
+                    "room_id": booking["room_id"],
                     "start": start,
                     "stop": end,
                     "stage_id": stage_booked.id,
@@ -1158,23 +1182,28 @@ class PmsWebsiteSale(PmsPropertyWebsite):
                 "error": _("Accommodation is not available for those dates")
             }
 
-        reservation = (
-            Reservation
-            .create(
-                {
-                    "property_id": pms_property.id,
-                    "reservation_type_id": reservation_type.id,
-                    "accommodation_type_id": accommodation_type.id
-                    if accommodation_type
-                    else False,
-                    "start": start,
-                    "stop": end,
-                    "stage_id": request.env.ref("pms_sale.pms_stage_booked").id,
-                    "guest_ids": [(0, 0, g) for g in guests],
-                    "partner_id": request.env.user.partner_id.id,
-                }
+        reservation_values = {
+            "property_id": pms_property.id,
+            "reservation_type_id": reservation_type.id,
+            "accommodation_type_id": accommodation_type.id
+            if accommodation_type
+            else False,
+            "start": start,
+            "stop": end,
+            "stage_id": request.env.ref("pms_sale.pms_stage_booked").id,
+            "guest_ids": [(0, 0, g) for g in guests],
+            "partner_id": request.env.user.partner_id.id,
+        }
+        if pms_property.property_type == "hotel":
+            available_rooms = self._get_available_hotel_rooms(
+                pms_property, accommodation_type, start, end
             )
-        )
+            if not available_rooms:
+                return {
+                    "error": _("Accommodation is not available for those dates")
+                }
+            reservation_values["room_id"] = available_rooms[0].id
+        reservation = Reservation.create(reservation_values)
         website = request.env.website
         order = request.cart or website._create_cart()
         request.env["sale.order.line"].sudo().create(

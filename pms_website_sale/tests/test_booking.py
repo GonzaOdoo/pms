@@ -282,10 +282,76 @@ class TestPropertyBooking(HttpCase):
             limit=1,
         )
         self.assertEqual(reservation.reservation_type_id, self.reservation_type)
+        self.assertTrue(reservation.room_id)
         line = self.env["sale.order.line"].search(
             [("pms_reservation_id", "=", reservation.id)], limit=1
         )
         self.assertEqual(line.price_unit, self.reservation_type.price)
+
+    def test_hotel_booking_assigns_first_available_physical_room(self):
+        self.property.property_type = "hotel"
+        accommodation_type = self.env["pms.accommodation.type"].create(
+            {
+                "name": "Hotel Room Assignment",
+                "property_id": self.property.id,
+                "capacity": 2,
+            }
+        )
+        room_type = self.env.ref("pms_base.pms_room_type_bed")
+        first_room, second_room = self.env["pms.room"].create(
+            [
+                {
+                    "name": "Assignment Room 101",
+                    "property_id": self.property.id,
+                    "type_id": room_type.id,
+                    "accommodation_type_id": accommodation_type.id,
+                    "sequence": 1,
+                },
+                {
+                    "name": "Assignment Room 102",
+                    "property_id": self.property.id,
+                    "type_id": room_type.id,
+                    "accommodation_type_id": accommodation_type.id,
+                    "sequence": 2,
+                },
+            ]
+        )
+        self.env["pms.reservation"].create(
+            {
+                "property_id": self.property.id,
+                "accommodation_type_id": accommodation_type.id,
+                "room_id": first_room.id,
+                "start": self.dates_cart[0],
+                "stop": self.dates_cart[1],
+                "stage_id": self.env.ref("pms_sale.pms_stage_booked").id,
+            }
+        )
+        self.authenticate("admin", "admin")
+        response = self._jsonrpc(
+            f"/property/{self.property.id}/add_to_cart",
+            {
+                "date_start": self.dates_cart[0],
+                "date_end": self.dates_cart[1],
+                "accommodations": [
+                    {
+                        "accommodation_type_id": accommodation_type.id,
+                        "reservation_type_id": self.reservation_type.id,
+                        "rooms": [{"guests": [{"name": "Alice"}]}],
+                    }
+                ],
+            },
+        ).json()["result"]
+
+        self.assertEqual(response.get("redirect"), "/shop/checkout")
+        reservation = self.env["pms.reservation"].search(
+            [
+                ("property_id", "=", self.property.id),
+                ("start", "=", self.dates_cart[0]),
+                ("reservation_type_id", "=", self.reservation_type.id),
+            ],
+            limit=1,
+        )
+        self.assertEqual(reservation.room_id, second_room)
 
     def test_hotel_availability_checks_requested_rooms_per_type(self):
         self.property.property_type = "hotel"
@@ -421,6 +487,7 @@ class TestPropertyBooking(HttpCase):
             ]
         )
         self.assertEqual(len(reservations), 3)
+        self.assertEqual(len(reservations.mapped("room_id")), 3)
         self.assertEqual(
             len(
                 reservations.filtered(
