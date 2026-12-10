@@ -18,6 +18,7 @@
     "data": [
         "security/ir.access.csv",
         "data/rule.xml",
+        "views/website_header.xml",
         "views/website_layout.xml",
         "views/homepage.xml",
         "views/website_menu.xml",
@@ -29,6 +30,7 @@
     "assets": {
         "web.assets_frontend": [
             "pms_website/static/src/scss/amu_website.scss",
+            "pms_website/static/src/scss/amu_website_header.scss",
         ],
     },
 }

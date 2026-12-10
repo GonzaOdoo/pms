@@ -6,7 +6,7 @@
     >
         <xpath expr="//div[@id='wrap']" position="replace">
             <main id="wrap" class="oe_structure amu-homepage">
-                <section class="amu-hero">
+                <section id="inicio" class="amu-hero">
                     <div class="amu-hero-grid">
                         <div class="amu-hero-copy">
                             <p class="amu-eyebrow">
@@ -206,6 +206,7 @@
                     </p>
                 </section>
                 <section
+                    id="destinos"
                     class="amu-destinations"
                     aria-labelledby="amu-destinations-title"
                 >

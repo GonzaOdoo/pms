@@ -1,0 +1,231 @@
+:root {
+    --amu-header-paper: #fbf6ec;
+    --amu-header-ink: #2b2e37;
+    --amu-header-navy: #1d4066;
+    --amu-header-navy-dark: #142e4b;
+    --amu-header-line: #e4d8c1;
+}
+
+#wrapwrap > #top.amu-site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: rgba(251, 246, 236, 0.94);
+    box-shadow: none;
+    backdrop-filter: blur(8px);
+}
+
+.amu-header-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: min(1240px, 100%);
+    min-height: 76px;
+    margin-inline: auto;
+    padding-inline: clamp(16px, 3vw, 32px);
+}
+
+.amu-header-logo {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    text-decoration: none;
+}
+
+.amu-header-logo img {
+    display: block;
+    width: auto;
+    max-width: 220px;
+    max-height: 32px;
+    border-radius: 0;
+}
+
+.amu-header-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font: 500 16px/1.2 "AMU Oswald", sans-serif;
+}
+
+.amu-header-nav a:not(.amu-header-login),
+.amu-drawer-nav a:not(.amu-drawer-cta) {
+    color: var(--amu-header-ink);
+    text-decoration: none;
+}
+
+.amu-header-nav a:not(.amu-header-login):hover,
+.amu-header-nav a:not(.amu-header-login):focus-visible {
+    color: var(--amu-header-navy);
+}
+
+.amu-header-login {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border: 1.5px solid var(--amu-header-navy);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--amu-header-navy);
+    cursor: pointer;
+    font: 500 15px/1.2 "AMU Oswald", sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.amu-header-login:hover,
+.amu-header-login:focus-visible {
+    background: var(--amu-header-navy);
+    color: #fff;
+}
+
+.amu-header-social {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+
+.amu-header-social a {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--amu-header-ink);
+}
+
+.amu-header-social a:hover,
+.amu-header-social a:focus-visible {
+    color: var(--amu-header-navy);
+}
+
+.amu-header-social svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.amu-header-social a:last-child svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.amu-header-social .amu-header-instagram-dot {
+    fill: currentColor;
+    stroke: none;
+}
+
+.amu-header-burger {
+    display: none;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 14px;
+    background: #f7edd9;
+    color: var(--amu-header-ink);
+}
+
+.amu-header-burger svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+.amu-header-drawer {
+    --bs-offcanvas-width: min(86vw, 340px);
+    border: 0;
+    background: var(--amu-header-paper);
+    color: var(--amu-header-ink);
+    font-family: "AMU Oswald", sans-serif;
+}
+
+.amu-drawer-heading {
+    display: flex;
+    min-height: 72px;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 24px;
+}
+
+.amu-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 0 24px;
+}
+
+.amu-drawer-nav a:not(.amu-drawer-cta) {
+    padding: 18px 0 14px;
+    border-bottom: 1px solid var(--amu-header-line);
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.amu-drawer-nav .amu-drawer-cta {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 22px;
+    border-radius: 999px;
+    background: var(--amu-header-navy);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.amu-drawer-nav .amu-drawer-cta:hover,
+.amu-drawer-nav .amu-drawer-cta:focus-visible {
+    background: var(--amu-header-navy-dark);
+}
+
+@media (max-width: 991.98px) {
+    .amu-header-wrap {
+        min-height: 64px;
+        gap: 12px;
+    }
+
+    .amu-header-logo img {
+        max-width: 200px;
+        max-height: 30px;
+    }
+
+    .amu-header-nav {
+        display: none;
+    }
+
+    .amu-header-social {
+        margin-left: auto;
+    }
+
+    .amu-header-burger {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 420px) {
+    .amu-header-wrap {
+        padding-inline: 20px;
+    }
+
+    .amu-header-logo img {
+        max-width: 175px;
+    }
+
+    .amu-header-social a {
+        width: 36px;
+    }
+}
