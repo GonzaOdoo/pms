@@ -20,6 +20,7 @@
         "data/rule.xml",
         "views/website_header.xml",
         "views/website_layout.xml",
+        "views/homepage_destinations.xml",
         "views/homepage.xml",
         "views/website_menu.xml",
         "views/pms_property_template.xml",
@@ -32,6 +33,7 @@
             "pms_website/static/src/scss/amu_website.scss",
             "pms_website/static/src/scss/amu_website_header.scss",
             "pms_website/static/src/scss/amu_website_homepage.scss",
+            "pms_website/static/src/scss/amu_website_destinations.scss",
         ],
     },
 }

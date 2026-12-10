@@ -1,0 +1,105 @@
+<odoo>
+    <template
+        id="homepage_destinations"
+        name="PMS homepage destinations"
+    >
+        <section
+            id="destinos"
+            class="amu-destinations"
+            aria-labelledby="amu-destinations-title"
+        >
+            <div class="amu-destinations-heading">
+                <h2 id="amu-destinations-title">¿Qué plan tenés en mente?</h2>
+            </div>
+            <div class="amu-destination-list">
+                <div id="dg" class="amu-destination-grid">
+                    <a
+                        class="amu-destination-card"
+                        href="/properties?city=Mar%20del%20Plata"
+                    >
+                        <div class="amu-destination-image">
+                            <img
+                                class="amu-destination-photo amu-destination-photo-beach"
+                                src="/pms_website/static/img/mar.jpg"
+                                alt="Playa de la Costa Atlántica"
+                                loading="lazy"
+                            />
+                        </div>
+                        <div class="amu-destination-details">
+                            <strong>Playa</strong>
+                            <span>Costa Atlántica</span>
+                        </div>
+                    </a>
+                    <a
+                        class="amu-destination-card"
+                        href="/properties?city=Bariloche"
+                    >
+                        <div class="amu-destination-image">
+                            <img
+                                class="amu-destination-photo"
+                                src="/pms_website/static/img/glaciar.jpg"
+                                alt="Montañas y lagos de la Patagonia"
+                                loading="lazy"
+                            />
+                        </div>
+                        <div class="amu-destination-details">
+                            <strong>Montaña y lagos</strong>
+                            <span>Patagonia</span>
+                        </div>
+                    </a>
+                    <a
+                        class="amu-destination-card"
+                        href="/properties?city=El%20Calafate"
+                    >
+                        <div class="amu-destination-image">
+                            <img
+                                class="amu-destination-photo"
+                                src="/pms_website/static/img/glaciar.png"
+                                alt="Glaciar en El Calafate"
+                                loading="lazy"
+                            />
+                        </div>
+                        <div class="amu-destination-details">
+                            <strong>Glaciares</strong>
+                            <span>El Calafate</span>
+                        </div>
+                    </a>
+                    <a
+                        class="amu-destination-card"
+                        href="/properties?city=Mendoza"
+                    >
+                        <div class="amu-destination-image">
+                            <img
+                                class="amu-destination-photo amu-destination-photo-cordillera"
+                                src="/pms_website/static/img/mountain.jpg"
+                                alt="Cordillera de los Andes"
+                                loading="lazy"
+                            />
+                        </div>
+                        <div class="amu-destination-details">
+                            <strong>Cordillera y vinos</strong>
+                            <span>Mendoza y San Juan</span>
+                        </div>
+                    </a>
+                    <a
+                        class="amu-destination-card"
+                        href="/properties?city=Buenos%20Aires"
+                    >
+                        <div class="amu-destination-image">
+                            <img
+                                class="amu-destination-photo"
+                                src="/pms_website/static/img/ciudad.JPG"
+                                alt="Vista de la ciudad de Buenos Aires"
+                                loading="lazy"
+                            />
+                        </div>
+                        <div class="amu-destination-details">
+                            <strong>Ciudad</strong>
+                            <span>CABA, Rosario, Córdoba</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </template>
+</odoo>

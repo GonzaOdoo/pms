@@ -503,8 +503,13 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"amu-homepage", response.content)
         self.assertIn(b"amu-hero-banner", response.content)
+        self.assertIn(b"/pms_website/static/img/logo-dark.png", response.content)
         self.assertIn(
             b"Tu pr\xc3\xb3xima estad\xc3\xada es mejor con pase.ar", response.content
+        )
+        self.assertIn("¿Qué plan tenés en mente?".encode(), response.content)
+        self.assertEqual(
+            response.content.count(b'class="amu-destination-card"'), 5
         )
         self.assertIn(b'action="/property"', response.content)
         self.assertIn(b'name="search"', response.content)
