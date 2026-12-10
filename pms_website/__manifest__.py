@@ -31,6 +31,7 @@
         "web.assets_frontend": [
             "pms_website/static/src/scss/amu_website.scss",
             "pms_website/static/src/scss/amu_website_header.scss",
+            "pms_website/static/src/scss/amu_website_homepage.scss",
         ],
     },
 }

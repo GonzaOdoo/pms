@@ -497,20 +497,26 @@ class TestPmsWebsiteHttp(HttpCase):
             }
         )
 
-    def test_homepage_contains_centered_property_search(self):
+    def test_homepage_contains_hero_property_search(self):
         response = self.url_open("/")
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"amu-homepage", response.content)
+        self.assertIn(b"amu-hero-banner", response.content)
+        self.assertIn(
+            b"Tu pr\xc3\xb3xima estad\xc3\xada es mejor con pase.ar", response.content
+        )
         self.assertIn(b'action="/property"', response.content)
         self.assertIn(b'name="search"', response.content)
         self.assertIn(b'data-location-search', response.content)
         self.assertIn(b'name="location_country_id"', response.content)
         self.assertIn(b'placeholder="dd/mm/aaaa"', response.content)
+        self.assertIn(b'name="date_start"', response.content)
+        self.assertIn(b'name="date_end"', response.content)
         self.assertIn(b'id="amu-home-date-picker"', response.content)
         self.assertIn(b'data-date-picker', response.content)
-        self.assertIn(b'name="date_range"', response.content)
         self.assertIn(b'name="guest_select"', response.content)
+        self.assertIn(b'data-occupancy-trigger', response.content)
         self.assertIn(b"amu-occupancy-popover", response.content)
         self.assertIn(b'data-occupancy-stepper="adults"', response.content)
         self.assertIn(b'name="adults"', response.content)

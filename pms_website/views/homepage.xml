@@ -6,40 +6,22 @@
     >
         <xpath expr="//div[@id='wrap']" position="replace">
             <main id="wrap" class="oe_structure amu-homepage">
-                <section id="inicio" class="amu-hero">
-                    <div class="amu-hero-grid">
+                <section id="inicio" class="amu-home-hero">
+                    <div class="amu-hero-banner">
+                        <img
+                            class="amu-hero-background"
+                            src="/pms_website/static/img/mountain.jpg"
+                            alt="Vista de las montañas"
+                            fetchpriority="high"
+                        />
                         <div class="amu-hero-copy">
-                            <p class="amu-eyebrow">
-                                ALOJAMIENTOS CON CARÁCTER
-                            </p>
-                            <h1>Un lugar nuevo. Una forma distinta de viajar.</h1>
-                            <p class="amu-intro">
-                                Encontrá espacios especiales para descubrir cada
-                                destino a tu manera.
-                            </p>
-                        </div>
-                        <div class="amu-hero-visual">
-                            <img
-                                class="amu-hero-image"
-                                src="/pms_website/static/img/demo_property_suburban.jpg"
-                                alt="Casa de vacaciones con piscina"
-                                fetchpriority="high"
-                            />
-                            <div class="amu-image-caption">
-                                <span>Tu próxima historia empieza acá</span>
-                                <span class="amu-caption-mark" aria-hidden="true">✳</span>
-                            </div>
-                            <img
-                                class="amu-inset-image"
-                                src="/pms_website/static/img/demo_property_downtown.jpg"
-                                alt="Interior luminoso de un alojamiento"
-                                loading="lazy"
-                            />
+                            <h1>Tu próxima estadía es mejor con pase.ar</h1>
+                            <p>Vos paseá tranquilo, que tenés dónde quedarte.</p>
                         </div>
                     </div>
 
                     <form
-                        class="amu-search"
+                        class="amu-search amu-hero-search"
                         action="/property"
                         method="get"
                         role="search"
@@ -71,28 +53,45 @@
                             />
                         </div>
                         <div class="amu-search-field amu-search-dates">
-                            <label for="amu-search-dates">Fechas</label>
                             <div class="amu-date-range">
-                                <input
-                                    id="amu-search-dates"
-                                    type="text"
-                                    name="date_start"
-                                    placeholder="dd/mm/aaaa"
-                                    aria-label="Fecha de entrada"
-                                    aria-haspopup="dialog"
-                                    aria-expanded="false"
-                                    aria-controls="amu-home-date-picker"
-                                />
-                                <span class="amu-date-range-separator" aria-hidden="true">—</span>
-                                <input
-                                    type="text"
-                                    name="date_end"
-                                    placeholder="dd/mm/aaaa"
-                                    aria-label="Fecha de salida"
-                                    aria-haspopup="dialog"
-                                    aria-expanded="false"
-                                    aria-controls="amu-home-date-picker"
-                                />
+                                <label class="amu-date-control" for="amu-search-dates">
+                                    <small>Llegada</small>
+                                    <span class="amu-date-control-value">
+                                        <input
+                                            id="amu-search-dates"
+                                            type="text"
+                                            name="date_start"
+                                            placeholder="dd/mm/aaaa"
+                                            aria-label="Fecha de entrada"
+                                            aria-haspopup="dialog"
+                                            aria-expanded="false"
+                                            aria-controls="amu-home-date-picker"
+                                        />
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                            <path d="M16 3v4M8 3v4M3 10h18"/>
+                                        </svg>
+                                    </span>
+                                </label>
+                                <label class="amu-date-control" for="amu-search-end-dates">
+                                    <small>Salida</small>
+                                    <span class="amu-date-control-value">
+                                        <input
+                                            id="amu-search-end-dates"
+                                            type="text"
+                                            name="date_end"
+                                            placeholder="dd/mm/aaaa"
+                                            aria-label="Fecha de salida"
+                                            aria-haspopup="dialog"
+                                            aria-expanded="false"
+                                            aria-controls="amu-home-date-picker"
+                                        />
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                            <path d="M16 3v4M8 3v4M3 10h18"/>
+                                        </svg>
+                                    </span>
+                                </label>
                             </div>
                             <div
                                 id="amu-home-date-picker"
@@ -127,7 +126,7 @@
                             </div>
                         </div>
                         <div class="amu-search-field amu-search-guests">
-                            <label>Huéspedes</label>
+                            <label for="amu-search-guests">¿Quiénes viajan?</label>
                             <button
                                 id="amu-search-guests"
                                 class="amu-occupancy-trigger"
@@ -196,14 +195,13 @@
                             </div>
                         </div>
                         <button class="amu-search-submit" type="submit">
-                            <span>Buscar alojamientos</span>
-                            <i class="fa fa-arrow-right" aria-hidden="true" />
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"/>
+                                <path d="m20 20-4-4"/>
+                            </svg>
+                            <span>Buscar</span>
                         </button>
                     </form>
-
-                    <p class="amu-hero-footnote">
-                        Del paisaje que imaginás al lugar que vas a recordar.
-                    </p>
                 </section>
                 <section
                     id="destinos"

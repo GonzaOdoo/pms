@@ -22,7 +22,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    width: min(1240px, 100%);
+    width: #{'min(1240px, 100%)'};
     min-height: 76px;
     margin-inline: auto;
     padding-inline: clamp(16px, 3vw, 32px);
@@ -145,7 +145,7 @@
 }
 
 .amu-header-drawer {
-    --bs-offcanvas-width: min(86vw, 340px);
+    --bs-offcanvas-width: #{'min(86vw, 340px)'};
     border: 0;
     background: var(--amu-header-paper);
     color: var(--amu-header-ink);
