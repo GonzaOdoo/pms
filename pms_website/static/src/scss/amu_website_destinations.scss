@@ -1,6 +1,6 @@
 .amu-destinations {
     max-width: 1240px;
-    margin: 0 auto clamp(56px, 8vw, 100px);
+    margin: 0 auto;
     padding: 56px clamp(16px, 3vw, 32px) 0;
 }
 
@@ -25,6 +25,10 @@
 }
 
 .amu-destination-card {
+    display: flex;
+    height: 228px;
+    max-height: 228px;
+    flex-direction: column;
     overflow: hidden;
     border: 1px solid #e4d8c1;
     border-radius: 20px;
@@ -43,30 +47,31 @@
     outline-offset: 3px;
 }
 
-.amu-destination-image {
+#dg .amu-destination-image {
+    position: relative;
     height: 150px;
+    max-height: 150px;
+    flex: 0 0 150px;
     overflow: hidden;
 }
 
-.amu-destination-photo {
+#dg .amu-destination-photo {
     display: block;
     width: 100%;
-    height: 100%;
+    height: 150px;
+    max-height: 150px;
     border-radius: 0;
     object-fit: cover;
-    object-position: 50% 50%;
+    object-position: center;
 }
 
-.amu-destination-photo-beach {
+#dg .amu-destination-photo-beach {
     object-position: 50% 30%;
-}
-
-.amu-destination-photo-cordillera {
-    object-position: 50% 50%;
 }
 
 .amu-destination-details {
     display: flex;
+    flex: 1 0 75px;
     min-height: 75px;
     flex-direction: column;
     gap: 4px;
@@ -86,7 +91,16 @@
 
 @media (max-width: 1100px) {
     .amu-destination-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .amu-destination-card {
+        grid-column: span 2;
+    }
+
+    .amu-destination-card:nth-last-child(2),
+    .amu-destination-card:last-child {
+        grid-column: span 3;
     }
 }
 
@@ -110,6 +124,7 @@
 
     .amu-destination-card {
         flex: 0 0 280px;
+        grid-column: auto;
         scroll-snap-align: start;
     }
 }

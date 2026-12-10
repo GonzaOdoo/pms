@@ -511,6 +511,8 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertEqual(
             response.content.count(b'class="amu-destination-card"'), 5
         )
+        self.assertIn(b'id="vals"', response.content)
+        self.assertEqual(response.content.count(b'class="amu-value"'), 4)
         self.assertIn(b'action="/property"', response.content)
         self.assertIn(b'name="search"', response.content)
         self.assertIn(b'data-location-search', response.content)

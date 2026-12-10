@@ -204,6 +204,7 @@
                     </form>
                 </section>
                 <t t-call="pms_website.homepage_destinations"/>
+                <t t-call="pms_website.homepage_values"/>
             </main>
         </xpath>
     </template>

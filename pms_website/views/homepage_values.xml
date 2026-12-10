@@ -1,0 +1,62 @@
+<odoo>
+    <template
+        id="homepage_values"
+        name="PMS homepage values"
+    >
+        <div class="amu-values-wrap">
+            <div
+                id="vals"
+                class="amu-values"
+                role="list"
+                aria-label="Beneficios de Pase AR"
+            >
+                <div class="amu-value" role="listitem">
+                    <span class="amu-value-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12h18M12 3v18"/>
+                            <circle cx="12" cy="12" r="9"/>
+                        </svg>
+                    </span>
+                    <div class="amu-value-copy">
+                        <strong>Precio final, sin vueltas</strong>
+                        <span>Ves el total de todos, con impuestos y comidas.</span>
+                    </div>
+                </div>
+                <div class="amu-value" role="listitem">
+                    <span class="amu-value-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 21s-7-4.5-7-11a7 7 0 0114 0c0 6.5-7 11-7 11z"/>
+                            <circle cx="12" cy="10" r="2.5"/>
+                        </svg>
+                    </span>
+                    <div class="amu-value-copy">
+                        <strong>320 lugares en 22 provincias</strong>
+                        <span>De la red mutual, revisados uno por uno.</span>
+                    </div>
+                </div>
+                <div class="amu-value" role="listitem">
+                    <span class="amu-value-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 7L9 18l-5-5"/>
+                        </svg>
+                    </span>
+                    <div class="amu-value-copy">
+                        <strong>Precio socio</strong>
+                        <span>Entrá con tu mutual y pagá menos.</span>
+                    </div>
+                </div>
+                <div class="amu-value" role="listitem">
+                    <span class="amu-value-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                        </svg>
+                    </span>
+                    <div class="amu-value-copy">
+                        <strong>Te atiende una persona</strong>
+                        <span>Escribinos por WhatsApp cuando quieras.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</odoo>

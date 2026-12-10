@@ -1,0 +1,65 @@
+.amu-values-wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 64px clamp(16px, 3vw, 32px) 48px;
+}
+
+.amu-values {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.amu-value {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.amu-value-icon {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #e8f1f7;
+    color: #1d4066;
+}
+
+.amu-value-icon svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+
+.amu-value-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.amu-value-copy strong {
+    color: #2b2e37;
+    font: 500 18px/1.25 "AMU Oswald", sans-serif;
+}
+
+.amu-value-copy span {
+    color: #65676b;
+    font: 300 15px/1.5 "AMU Oswald", sans-serif;
+}
+
+@media (max-width: 1100px) {
+    .amu-values {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .amu-values {
+        grid-template-columns: 1fr;
+    }
+}
