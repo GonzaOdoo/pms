@@ -36,6 +36,9 @@
     color: #2b2e37;
     text-decoration: none;
     transition: transform 180ms ease;
+    img{
+        height:100%;
+    }
 }
 
 .amu-destination-card:hover {

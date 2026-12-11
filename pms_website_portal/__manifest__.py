@@ -14,6 +14,7 @@
         "views/dashboard.xml",
         "views/properties.xml",
         "views/accommodation_types.xml",
+        "views/offers.xml",
         "views/property_wizard.xml",
         "views/rooms.xml",
         "views/reservations.xml",

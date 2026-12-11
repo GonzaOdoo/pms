@@ -118,6 +118,14 @@
         action="action_pms_tag"
     />
     <menuitem
+        id="menu_config_reservation_offer"
+        name="Reservation Offers"
+        parent="pms_base.menu_config"
+        sequence="7"
+        action="action_pms_reservation_offer"
+        groups="pms_base.group_pms_manager"
+    />
+    <menuitem
         id="menu_config_team"
         name="Teams"
         parent="pms_base.menu_config"

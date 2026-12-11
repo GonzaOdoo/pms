@@ -15,6 +15,7 @@ from . import (
     pms_service,
     pms_property,
     pms_property_image,
+    pms_reservation_offer,
     res_company,
     res_config_settings,
     res_partner,

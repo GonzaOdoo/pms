@@ -402,3 +402,112 @@ class TestProviderPortal(HttpCase):
         self.assertEqual(self._post(f"/my/reservations/{b['res'].id}/cancel", {}).status_code, 404)
         self.assertEqual(self._post(f"/my/reservations/{a['res'].id}/borrar", {}).status_code, 404)
         self.assertNotEqual(b["res"].stage_id, self.env.ref("pms_sale.pms_stage_cancelled"))
+
+    def test_provider_can_create_and_manage_reservation_offers(self):
+        a = self.mutual["a"]
+        response = self._post(
+            "/my/offers/save",
+            {
+                "name": "Oferta casa",
+                "property_id": a["prop"].id,
+                "target_type": "property",
+                "date_start": "2030-01-01",
+                "date_end": "2030-01-31",
+                "audience": "affiliates",
+                "discount_type": "percentage",
+                "discount_value": "15",
+                "requirement_type": "days",
+                "requirement_value": "3",
+            },
+        )
+        self.assertEqual(response.status_code, 303)
+        house_offer = self.env["pms.reservation.offer"].search(
+            [("name", "=", "Oferta casa")]
+        )
+        self.assertEqual(house_offer.property_id, a["prop"])
+        self.assertEqual(self._get("/my/offers").status_code, 200)
+        house_form = self._get(f"/my/offers/new?property_id={a['prop'].id}")
+        self.assertEqual(house_form.status_code, 200)
+
+        hotel = self.env["pms.property"].create(
+            {
+                "name": "Hotel de mutual A",
+                "owner_id": a["partner"].id,
+                "property_type": "hotel",
+                "company_id": self.env.company.id,
+                "tz": "UTC",
+            }
+        )
+        accommodation_type = self.env["pms.accommodation.type"].create(
+            {"name": "Doble estándar", "property_id": hotel.id}
+        )
+        hotel_form = self._get(f"/my/offers/new?property_id={hotel.id}")
+        self.assertEqual(hotel_form.status_code, 200)
+        self.assertIn("Doble estándar", hotel_form.text)
+        response = self._post(
+            "/my/offers/save",
+            {
+                "name": "Oferta habitación",
+                "property_id": hotel.id,
+                "target_type": "accommodation_type",
+                "accommodation_type_id": accommodation_type.id,
+                "date_start": "2030-02-01",
+                "date_end": "2030-02-28",
+                "audience": "all",
+                "discount_type": "free_days",
+                "discount_value": "1",
+                "requirement_type": "minimum_amount",
+                "requirement_value": "100",
+            },
+        )
+        self.assertEqual(response.status_code, 303)
+        hotel_offer = self.env["pms.reservation.offer"].search(
+            [("name", "=", "Oferta habitación")]
+        )
+        self.assertEqual(hotel_offer.accommodation_type_id, accommodation_type)
+        self.assertEqual(self._get(f"/my/offers/{hotel_offer.id}").status_code, 200)
+
+        response = self._post(
+            f"/my/offers/{house_offer.id}/delete",
+            {},
+        )
+        self.assertEqual(response.status_code, 303)
+        self.assertFalse(house_offer.exists())
+
+    def test_provider_cannot_create_offer_for_another_mutual(self):
+        foreign_offer = self.env["pms.reservation.offer"].create(
+            {
+                "name": "Oferta privada",
+                "property_id": self.mutual["b"]["prop"].id,
+                "target_type": "property",
+                "date_start": "2030-01-01",
+                "date_end": "2030-01-31",
+                "audience": "all",
+                "discount_type": "percentage",
+                "discount_value": 10,
+                "requirement_type": "days",
+                "requirement_value": 2,
+            }
+        )
+        before = self.env["pms.reservation.offer"].search_count([])
+        self.assertEqual(self._get(f"/my/offers/{foreign_offer.id}").status_code, 404)
+        response = self._post(
+            "/my/offers/save",
+            {
+                "name": "Oferta ajena",
+                "property_id": self.mutual["b"]["prop"].id,
+                "target_type": "property",
+                "date_start": "2030-01-01",
+                "date_end": "2030-01-31",
+                "audience": "all",
+                "discount_type": "percentage",
+                "discount_value": "10",
+                "requirement_type": "days",
+                "requirement_value": "2",
+            },
+        )
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(self.env["pms.reservation.offer"].search_count([]), before)
+
+    def test_non_provider_cannot_open_offer_panel(self):
+        self.assertEqual(self._get("/my/offers", login="cli").status_code, 404)

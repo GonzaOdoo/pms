@@ -9,7 +9,7 @@ from datetime import timedelta
 from PIL import Image, UnidentifiedImageError
 
 from odoo import fields, http
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
@@ -894,6 +894,175 @@ class ProviderPanel(http.Controller):
         return self._redirect(
             f"/my/accommodation-types?property_id={prop.id}", "created"
         )
+
+    # ---------------------------------------------------------------- ofertas
+    @http.route("/my/offers", type="http", auth="user", website=True)
+    def offers(self, property_id=0, **kw):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        properties = self._provider_properties()
+        property_id = _to_int(property_id)
+        prop = properties.filtered(lambda item: item.id == property_id)[:1]
+        domain = [("property_id", "in", properties.ids)]
+        if prop:
+            domain.append(("property_id", "=", prop.id))
+        offers = request.env["pms.reservation.offer"].search(
+            domain, order="date_start desc, id desc"
+        )
+        return request.render(
+            "pms_website_portal.page_offers",
+            self._values(
+                "offers",
+                "Ofertas de reservas",
+                offers=offers,
+                properties=properties,
+                filter_property=prop.id if prop else 0,
+            ),
+        )
+
+    @http.route("/my/offers/new", type="http", auth="user", website=True)
+    def offer_new(self, property_id=0, **kw):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        properties = self._provider_properties()
+        property_id = _to_int(property_id)
+        prop = properties.filtered(lambda item: item.id == property_id)[:1]
+        if property_id and not prop:
+            return request.not_found()
+        return self._render_offer_form(properties, prop, None)
+
+    @http.route("/my/offers/<int:offer_id>", type="http", auth="user", website=True)
+    def offer_edit(self, offer_id, **kw):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        offer = self._own("pms.reservation.offer", offer_id)
+        if not offer:
+            return request.not_found()
+        return self._render_offer_form(
+            self._provider_properties(), offer.property_id, offer
+        )
+
+    def _render_offer_form(self, properties, prop, offer):
+        accommodation_types = request.env["pms.accommodation.type"].sudo().search(
+            [("property_id", "=", prop.id)] if prop else [("id", "=", 0)],
+            order="sequence, name",
+        )
+        return request.render(
+            "pms_website_portal.page_offer_form",
+            self._values(
+                "offers",
+                "Editar oferta" if offer else "Nueva oferta",
+                offer=offer,
+                properties=properties,
+                property=prop,
+                accommodation_types=accommodation_types,
+            ),
+        )
+
+    @http.route(
+        "/my/offers/save",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def offer_save(self, **post):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        offer_id = _to_int(post.get("offer_id"))
+        offer = (
+            self._own("pms.reservation.offer", offer_id, "write")
+            if offer_id
+            else None
+        )
+        if offer_id and not offer:
+            return request.not_found()
+        property_id = _to_int(post.get("property_id"))
+        prop = self._provider_properties().filtered(
+            lambda item: item.id == property_id
+        )[:1]
+        accommodation_type_id = _to_int(post.get("accommodation_type_id"))
+        accommodation_type = (
+            request.env["pms.accommodation.type"]
+            .sudo()
+            .browse(accommodation_type_id)
+            .exists()
+            if accommodation_type_id
+            else request.env["pms.accommodation.type"]
+        )
+        discount_value = _to_float(post.get("discount_value"))
+        requirement_value = _to_float(post.get("requirement_value"))
+        name = (post.get("name") or "").strip()
+        date_start = post.get("date_start")
+        date_end = post.get("date_end")
+        target_type = post.get("target_type")
+        audience = post.get("audience")
+        discount_type = post.get("discount_type")
+        requirement_type = post.get("requirement_type")
+        try:
+            date_start = fields.Date.to_date(date_start)
+            date_end = fields.Date.to_date(date_end)
+        except (TypeError, ValueError):
+            return self._redirect("/my/offers", "error")
+        if (
+            not prop
+            or not name
+            or not date_start
+            or not date_end
+            or target_type not in ("property", "accommodation_type")
+            or audience not in ("affiliates", "all")
+            or discount_type not in ("percentage", "fixed", "free_days")
+            or requirement_type not in ("days", "people", "minimum_amount")
+            or discount_value is None
+            or requirement_value is None
+            or (
+                target_type == "accommodation_type"
+                and (
+                    not accommodation_type
+                    or accommodation_type.property_id != prop
+                )
+            )
+            or (target_type == "property" and accommodation_type)
+            or (offer and offer.property_id != prop)
+        ):
+            return self._redirect("/my/offers", "error")
+        vals = {
+            "name": name,
+            "property_id": prop.id,
+            "target_type": target_type,
+            "accommodation_type_id": accommodation_type.id or False,
+            "date_start": date_start,
+            "date_end": date_end,
+            "audience": audience,
+            "discount_type": discount_type,
+            "discount_value": discount_value,
+            "requirement_type": requirement_type,
+            "requirement_value": requirement_value,
+        }
+        try:
+            if offer:
+                offer.write(vals)
+                return self._redirect(f"/my/offers/{offer.id}", "saved")
+            offer = request.env["pms.reservation.offer"].create(vals)
+        except ValidationError:
+            return self._redirect("/my/offers", "error")
+        return self._redirect(f"/my/offers/{offer.id}", "created")
+
+    @http.route(
+        "/my/offers/<int:offer_id>/delete",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def offer_delete(self, offer_id, **post):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        offer = self._own("pms.reservation.offer", offer_id, "unlink")
+        if not offer:
+            return request.not_found()
+        offer.unlink()
+        return self._redirect("/my/offers", "saved")
 
     @http.route("/my/rooms", type="http", auth="user", website=True)
     def rooms(self, property_id=0, **kw):

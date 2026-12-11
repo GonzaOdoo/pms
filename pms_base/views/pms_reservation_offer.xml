@@ -1,0 +1,64 @@
+<odoo>
+    <record id="pms_reservation_offer_view_form" model="ir.ui.view">
+        <field name="name">pms.reservation.offer.view.form</field>
+        <field name="model">pms.reservation.offer</field>
+        <field name="arch" type="xml">
+            <form string="Reservation Offer">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="property_id" />
+                            <field name="target_type" />
+                            <field
+                                name="accommodation_type_id"
+                                domain="[('property_id', '=', property_id)]"
+                                invisible="target_type != 'accommodation_type'"
+                                required="target_type == 'accommodation_type'"
+                            />
+                            <field name="active" />
+                        </group>
+                        <group>
+                            <field name="date_start" />
+                            <field name="date_end" />
+                            <field name="audience" />
+                            <field name="discount_type" />
+                            <field name="discount_value" />
+                            <field
+                                name="currency_id"
+                                invisible="discount_type != 'fixed' and requirement_type != 'minimum_amount'"
+                            />
+                            <field name="requirement_type" />
+                            <field name="requirement_value" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pms_reservation_offer_view_list" model="ir.ui.view">
+        <field name="name">pms.reservation.offer.view.list</field>
+        <field name="model">pms.reservation.offer</field>
+        <field name="arch" type="xml">
+            <list string="Reservation Offers">
+                <field name="name" />
+                <field name="property_id" />
+                <field name="target_type" />
+                <field name="accommodation_type_id" />
+                <field name="date_start" />
+                <field name="date_end" />
+                <field name="audience" />
+                <field name="discount_type" />
+                <field name="discount_value" />
+                <field name="active" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pms_reservation_offer" model="ir.actions.act_window">
+        <field name="name">Reservation Offers</field>
+        <field name="res_model">pms.reservation.offer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

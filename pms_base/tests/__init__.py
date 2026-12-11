@@ -7,4 +7,5 @@ from . import (
     test_pms_tag,
     test_pms_team,
     test_pms_service,
+    test_pms_reservation_offer,
 )

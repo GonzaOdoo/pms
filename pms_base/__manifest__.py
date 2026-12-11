@@ -25,6 +25,7 @@
     "data": [
         "security/res_groups.xml",
         "security/ir.access.csv",
+        "views/pms_reservation_offer.xml",
         "data/pms_stage.xml",
         "data/pms_team.xml",
         "data/pms_amenity_type.xml",

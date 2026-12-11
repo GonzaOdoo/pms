@@ -1,0 +1,226 @@
+<odoo>
+    <template id="page_offers" name="Panel: ofertas">
+        <t t-call="pms_website_portal.layout">
+            <t t-set="ts_actions">
+                <a
+                    t-if="filter_property"
+                    t-attf-href="/my/offers/new?property_id=#{filter_property}"
+                    class="ts-btn"
+                >Nueva oferta</a>
+                <a t-else="" href="/my/offers/new" class="ts-btn">Nueva oferta</a>
+            </t>
+            <form class="ts-search" method="get" action="/my/offers">
+                <select name="property_id" onchange="this.form.submit()">
+                    <option value="0">Todas las propiedades</option>
+                    <option
+                        t-foreach="properties"
+                        t-as="p"
+                        t-att-value="p.id"
+                        t-att-selected="p.id == filter_property"
+                        t-out="p.name"
+                    />
+                </select>
+            </form>
+            <section class="ts-card">
+                <p t-if="not offers" class="ts-empty">Todavía no hay ofertas configuradas.</p>
+                <div t-else="" class="ts-table-wrap">
+                    <table class="ts-table">
+                        <thead>
+                            <tr>
+                                <th>Oferta</th>
+                                <th>Propiedad / precio</th>
+                                <th>Vigencia</th>
+                                <th>Aplica a</th>
+                                <th>Descuento</th>
+                                <th>Requisito</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="offers" t-as="item">
+                                <td><a t-attf-href="/my/offers/#{item.id}" t-out="item.name"/></td>
+                                <td>
+                                    <span t-out="item.property_id.name"/>
+                                    <br/>
+                                    <span
+                                        t-if="item.target_type == 'accommodation_type'"
+                                        t-out="item.accommodation_type_id.name"
+                                    />
+                                    <span t-else="">Reserva de casa</span>
+                                </td>
+                                <td>
+                                    <span t-field="item.date_start" t-options='{"widget": "date"}'/> -
+                                    <span t-field="item.date_end" t-options='{"widget": "date"}'/>
+                                </td>
+                                <td>
+                                    <t t-if="item.audience == 'affiliates'">Afiliados</t>
+                                    <t t-else="">Todos</t>
+                                </td>
+                                <td>
+                                    <t t-if="item.discount_type == 'percentage'">
+                                        <span t-out="item.discount_value"/>%
+                                    </t>
+                                    <t t-elif="item.discount_type == 'fixed'">
+                                        <span
+                                            t-field="item.discount_value"
+                                            t-options='{"widget": "monetary", "display_currency": item.currency_id}'
+                                        />
+                                    </t>
+                                    <t t-else="">
+                                        <span t-out="item.discount_value"/> días gratis
+                                    </t>
+                                </td>
+                                <td>
+                                    <t t-if="item.requirement_type == 'days'">
+                                        <span t-out="item.requirement_value"/> días
+                                    </t>
+                                    <t t-elif="item.requirement_type == 'people'">
+                                        <span t-out="item.requirement_value"/> personas
+                                    </t>
+                                    <t t-else="">
+                                        Monto mínimo:
+                                        <span
+                                            t-field="item.requirement_value"
+                                            t-options='{"widget": "monetary", "display_currency": item.currency_id}'
+                                        />
+                                    </t>
+                                </td>
+                                <td class="ts-right">
+                                    <a t-attf-href="/my/offers/#{item.id}">Editar</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="page_offer_form" name="Panel: formulario de oferta">
+        <t t-call="pms_website_portal.layout">
+            <t t-set="ts_actions">
+                <a href="/my/offers" class="ts-btn ts-btn-ghost">Volver</a>
+            </t>
+            <form class="ts-card ts-form" method="post" action="/my/offers/save">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="offer_id" t-att-value="offer.id if offer else 0"/>
+                <label class="ts-wide">
+                    Nombre de la oferta
+                    <input name="name" required="required" maxlength="120" t-att-value="offer.name if offer else ''"/>
+                </label>
+                <label class="ts-wide">
+                    Propiedad
+                    <select
+                        t-if="not offer"
+                        name="property_id"
+                        required="required"
+                        onchange="if (this.value) { window.location.href = '/my/offers/new?property_id=' + this.value; }"
+                    >
+                        <option value="">Selecciona una propiedad</option>
+                        <option
+                            t-foreach="properties"
+                            t-as="p"
+                            t-att-value="p.id"
+                            t-att-selected="property and property == p"
+                            t-out="p.name"
+                        />
+                    </select>
+                    <input
+                        t-else=""
+                        type="hidden"
+                        name="property_id"
+                        t-att-value="property.id"
+                    />
+                    <span t-if="offer" t-out="property.name"/>
+                </label>
+                <t t-if="property and property.property_type == 'hotel'">
+                    <input type="hidden" name="target_type" value="accommodation_type"/>
+                    <label class="ts-wide">
+                        Tipo de habitación
+                        <select name="accommodation_type_id" required="required">
+                            <option value="">Selecciona un tipo de habitación</option>
+                            <option
+                                t-foreach="accommodation_types"
+                                t-as="accommodation_type"
+                                t-att-value="accommodation_type.id"
+                                t-att-selected="offer and offer.accommodation_type_id == accommodation_type"
+                                t-out="accommodation_type.name"
+                            />
+                        </select>
+                    </label>
+                </t>
+                <t t-else="">
+                    <input type="hidden" name="target_type" value="property"/>
+                    <p class="ts-wide ts-muted">La oferta afectará el precio de reserva de esta propiedad.</p>
+                </t>
+                <label>
+                    Fecha de inicio
+                    <input type="date" name="date_start" required="required" t-att-value="offer.date_start if offer else ''"/>
+                </label>
+                <label>
+                    Fecha de fin
+                    <input type="date" name="date_end" required="required" t-att-value="offer.date_end if offer else ''"/>
+                </label>
+                <label>
+                    A quién afecta
+                    <select name="audience" required="required">
+                        <option value="affiliates" t-att-selected="offer and offer.audience == 'affiliates'">Afiliados</option>
+                        <option value="all" t-att-selected="not offer or offer.audience == 'all'">Todos</option>
+                    </select>
+                </label>
+                <label>
+                    Tipo de descuento
+                    <select name="discount_type" required="required">
+                        <option value="percentage" t-att-selected="not offer or offer.discount_type == 'percentage'">Porcentaje</option>
+                        <option value="fixed" t-att-selected="offer and offer.discount_type == 'fixed'">Fijo</option>
+                        <option value="free_days" t-att-selected="offer and offer.discount_type == 'free_days'">Días gratis</option>
+                    </select>
+                </label>
+                <label>
+                    Valor del descuento
+                    <input
+                        type="number"
+                        name="discount_value"
+                        min="0.01"
+                        step="0.01"
+                        required="required"
+                        t-att-value="offer.discount_value if offer else ''"
+                    />
+                    <small class="ts-muted">Porcentaje, importe fijo o cantidad de días gratis.</small>
+                </label>
+                <label>
+                    Requisito para aplicar
+                    <select name="requirement_type" required="required">
+                        <option value="days" t-att-selected="not offer or offer.requirement_type == 'days'">Cantidad de días</option>
+                        <option value="people" t-att-selected="offer and offer.requirement_type == 'people'">Cantidad de personas</option>
+                        <option value="minimum_amount" t-att-selected="offer and offer.requirement_type == 'minimum_amount'">Monto mínimo</option>
+                    </select>
+                </label>
+                <label>
+                    Valor requerido
+                    <input
+                        type="number"
+                        name="requirement_value"
+                        min="0.01"
+                        step="0.01"
+                        required="required"
+                        t-att-value="offer.requirement_value if offer else ''"
+                    />
+                    <small class="ts-muted">Días, personas o monto según el requisito elegido.</small>
+                </label>
+                <div class="ts-wide ts-form-actions">
+                    <button type="submit" class="ts-btn">Guardar oferta</button>
+                </div>
+            </form>
+            <form
+                t-if="offer"
+                method="post"
+                t-attf-action="/my/offers/#{offer.id}/delete"
+                class="ts-form-actions"
+            >
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <button type="submit" class="ts-btn ts-btn-ghost">Eliminar oferta</button>
+            </form>
+        </t>
+    </template>
+</odoo>
