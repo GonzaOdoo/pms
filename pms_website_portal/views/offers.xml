@@ -96,6 +96,196 @@
         </t>
     </template>
 
+    <template id="page_offer_wizard" name="Asistente: nueva oferta">
+        <t t-call="pms_website_portal.layout">
+            <t t-set="ts_actions">
+                <a href="/my/offers" class="ts-btn ts-btn-ghost">Guardar y salir</a>
+            </t>
+            <section class="ts-card ts-wizard">
+                <nav
+                    class="ts-wizard-steps"
+                    aria-label="Pasos para crear una oferta"
+                    style="grid-template-columns: repeat(3, minmax(0, 1fr))"
+                >
+                    <span t-att-class="'is-active' if wizard_step == 1 else 'is-complete'">
+                        <span>1</span><span>Precio afectado</span>
+                    </span>
+                    <span t-att-class="'is-active' if wizard_step == 2 else ('is-complete' if wizard_step > 2 else 'is-disabled')">
+                        <span>2</span><span>Descuento y vigencia</span>
+                    </span>
+                    <span t-att-class="'is-active' if wizard_step == 3 else 'is-disabled'">
+                        <span>3</span><span>Requisito</span>
+                    </span>
+                </nav>
+                <t t-if="wizard_step == 1">
+                    <h2>¿A qué precio se aplicará la oferta?</h2>
+                    <p class="ts-muted">
+                        Primero selecciona una propiedad y el precio de casa o tipo de habitación.
+                    </p>
+                    <form class="ts-form" method="post" action="/my/offers/wizard/discount">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label class="ts-wide">
+                            Propiedad
+                            <select
+                                name="property_id"
+                                required="required"
+                                onchange="if (this.value) { window.location.href = '/my/offers/new?property_id=' + this.value; }"
+                            >
+                                <option value="">Selecciona una propiedad</option>
+                                <option
+                                    t-foreach="properties"
+                                    t-as="p"
+                                    t-att-value="p.id"
+                                    t-att-selected="property and property == p"
+                                    t-out="p.name"
+                                />
+                            </select>
+                        </label>
+                        <t t-if="property">
+                            <label class="ts-wide">
+                                Nombre de la oferta
+                                <input
+                                    name="name"
+                                    maxlength="120"
+                                    required="required"
+                                    t-att-value="wizard_state.get('name', '')"
+                                />
+                            </label>
+                            <input
+                                t-if="property.property_type != 'hotel'"
+                                type="hidden"
+                                name="target_type"
+                                value="property"
+                            />
+                            <t t-if="property.property_type == 'hotel'">
+                                <input
+                                    type="hidden"
+                                    name="target_type"
+                                    value="accommodation_type"
+                                />
+                                <label class="ts-wide">
+                                    Tipo de habitación
+                                    <select name="accommodation_type_id" required="required">
+                                        <option value="">Selecciona un tipo de habitación</option>
+                                        <option
+                                            t-foreach="accommodation_types"
+                                            t-as="accommodation_type"
+                                            t-att-value="accommodation_type.id"
+                                            t-att-selected="selected_accommodation_type and selected_accommodation_type == accommodation_type"
+                                            t-out="accommodation_type.name"
+                                        />
+                                    </select>
+                                </label>
+                            </t>
+                            <div class="ts-wide ts-form-actions">
+                                <button type="submit" class="ts-btn">Continuar</button>
+                            </div>
+                        </t>
+                    </form>
+                </t>
+                <t t-if="wizard_step == 2">
+                    <h2>Configura el descuento y su vigencia</h2>
+                    <p class="ts-muted">
+                        Oferta para <strong t-out="property.name"/>:
+                        <span
+                            t-if="wizard_state.get('target_type') == 'accommodation_type'"
+                            t-out="selected_accommodation_type.name"
+                        />
+                        <span t-else="">reserva de la propiedad</span>.
+                    </p>
+                    <form class="ts-form" method="post" action="/my/offers/wizard/requirements">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="name" t-att-value="wizard_state.get('name')"/>
+                        <input type="hidden" name="property_id" t-att-value="wizard_state.get('property_id')"/>
+                        <input type="hidden" name="target_type" t-att-value="wizard_state.get('target_type')"/>
+                        <input type="hidden" name="accommodation_type_id" t-att-value="wizard_state.get('accommodation_type_id')"/>
+                        <label>
+                            Fecha de inicio
+                            <input type="date" name="date_start" required="required" t-att-value="wizard_state.get('date_start', '')"/>
+                        </label>
+                        <label>
+                            Fecha de fin
+                            <input type="date" name="date_end" required="required" t-att-value="wizard_state.get('date_end', '')"/>
+                        </label>
+                        <label>
+                            A quién afecta
+                            <select name="audience" required="required">
+                                <option value="affiliates" t-att-selected="wizard_state.get('audience') == 'affiliates'">Afiliados</option>
+                                <option value="all" t-att-selected="not wizard_state.get('audience') or wizard_state.get('audience') == 'all'">Todos</option>
+                            </select>
+                        </label>
+                        <label>
+                            Tipo de descuento
+                            <select name="discount_type" required="required">
+                                <option value="percentage" t-att-selected="not wizard_state.get('discount_type') or wizard_state.get('discount_type') == 'percentage'">Porcentaje</option>
+                                <option value="fixed" t-att-selected="wizard_state.get('discount_type') == 'fixed'">Fijo</option>
+                                <option value="free_days" t-att-selected="wizard_state.get('discount_type') == 'free_days'">Días gratis</option>
+                            </select>
+                        </label>
+                        <label class="ts-wide">
+                            Valor del descuento
+                            <input type="number" name="discount_value" min="0.01" step="0.01" required="required" t-att-value="wizard_state.get('discount_value', '')"/>
+                            <small class="ts-muted">Indica el porcentaje, importe fijo o días gratis.</small>
+                        </label>
+                        <div class="ts-wide ts-form-actions">
+                            <button
+                                type="submit"
+                                formaction="/my/offers/wizard/back"
+                                formmethod="post"
+                                name="back_step"
+                                value="1"
+                                class="ts-btn ts-btn-ghost"
+                                formnovalidate="formnovalidate"
+                            >Atrás</button>
+                            <button type="submit" class="ts-btn">Continuar</button>
+                        </div>
+                    </form>
+                </t>
+                <t t-if="wizard_step == 3">
+                    <h2>¿Qué requisito debe cumplir la reserva?</h2>
+                    <p class="ts-muted">Elige una condición mínima para aplicar la oferta.</p>
+                    <form class="ts-form" method="post" action="/my/offers/save">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="wizard" value="1"/>
+                        <input type="hidden" name="name" t-att-value="wizard_state.get('name')"/>
+                        <input type="hidden" name="property_id" t-att-value="wizard_state.get('property_id')"/>
+                        <input type="hidden" name="target_type" t-att-value="wizard_state.get('target_type')"/>
+                        <input type="hidden" name="accommodation_type_id" t-att-value="wizard_state.get('accommodation_type_id')"/>
+                        <input type="hidden" name="date_start" t-att-value="wizard_state.get('date_start')"/>
+                        <input type="hidden" name="date_end" t-att-value="wizard_state.get('date_end')"/>
+                        <input type="hidden" name="audience" t-att-value="wizard_state.get('audience')"/>
+                        <input type="hidden" name="discount_type" t-att-value="wizard_state.get('discount_type')"/>
+                        <input type="hidden" name="discount_value" t-att-value="wizard_state.get('discount_value')"/>
+                        <label>
+                            Requisito para aplicar
+                            <select name="requirement_type" required="required">
+                                <option value="days" t-att-selected="not wizard_state.get('requirement_type') or wizard_state.get('requirement_type') == 'days'">Cantidad de días</option>
+                                <option value="people" t-att-selected="wizard_state.get('requirement_type') == 'people'">Cantidad de personas</option>
+                                <option value="minimum_amount" t-att-selected="wizard_state.get('requirement_type') == 'minimum_amount'">Monto mínimo</option>
+                            </select>
+                        </label>
+                        <label>
+                            Valor requerido
+                            <input type="number" name="requirement_value" min="0.01" step="0.01" required="required" t-att-value="wizard_state.get('requirement_value', '')"/>
+                        </label>
+                        <div class="ts-wide ts-form-actions">
+                            <button
+                                type="submit"
+                                formaction="/my/offers/wizard/back"
+                                formmethod="post"
+                                name="back_step"
+                                value="2"
+                                class="ts-btn ts-btn-ghost"
+                                formnovalidate="formnovalidate"
+                            >Atrás</button>
+                            <button type="submit" class="ts-btn">Crear oferta</button>
+                        </div>
+                    </form>
+                </t>
+            </section>
+        </t>
+    </template>
+
     <template id="page_offer_form" name="Panel: formulario de oferta">
         <t t-call="pms_website_portal.layout">
             <t t-set="ts_actions">

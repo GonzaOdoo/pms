@@ -13,7 +13,7 @@
     "maintainers": ["max3903"],
     "license": "AGPL-3",
     "application": True,
-    "depends": ["base_geolocalize", "mail", "product"],
+    "depends": ["base_geolocalize", "mail", "product","website"],
     "demo": [
         "demo/pms_tag.xml",
         "demo/res_partner.xml",

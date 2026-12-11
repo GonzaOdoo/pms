@@ -929,7 +929,163 @@ class ProviderPanel(http.Controller):
         prop = properties.filtered(lambda item: item.id == property_id)[:1]
         if property_id and not prop:
             return request.not_found()
-        return self._render_offer_form(properties, prop, None)
+        return self._render_offer_wizard(
+            1,
+            {"property_id": prop.id if prop else 0},
+        )
+
+    def _render_offer_wizard(self, step, state, error=False):
+        properties = self._provider_properties()
+        property_id = _to_int(state.get("property_id"))
+        prop = properties.filtered(lambda item: item.id == property_id)[:1]
+        accommodation_types = request.env["pms.accommodation.type"].sudo().search(
+            [("property_id", "=", prop.id)] if prop else [("id", "=", 0)],
+            order="sequence, name",
+        )
+        selected_accommodation_type = accommodation_types.filtered(
+            lambda item: item.id
+            == _to_int(state.get("accommodation_type_id"))
+        )[:1]
+        values = self._values(
+            "offers",
+            "Nueva oferta",
+            ts_fullscreen=True,
+            wizard_step=step,
+            wizard_state=state,
+            property=prop,
+            properties=properties,
+            accommodation_types=accommodation_types,
+            selected_accommodation_type=selected_accommodation_type,
+        )
+        if error:
+            values["ts_msg"] = FLASH["error"]
+        return request.render("pms_website_portal.page_offer_wizard", values)
+
+    def _offer_wizard_target(self, post):
+        property_id = _to_int(post.get("property_id"))
+        prop = self._provider_properties().filtered(
+            lambda item: item.id == property_id
+        )[:1]
+        if not prop:
+            return None
+        name = (post.get("name") or "").strip()
+        target_type = (
+            "accommodation_type"
+            if prop.property_type == "hotel"
+            else "property"
+        )
+        accommodation_type_id = _to_int(post.get("accommodation_type_id"))
+        accommodation_type = (
+            request.env["pms.accommodation.type"]
+            .sudo()
+            .browse(accommodation_type_id)
+            .exists()
+            if accommodation_type_id
+            else request.env["pms.accommodation.type"]
+        )
+        if (
+            not name
+            or post.get("target_type") != target_type
+            or (
+                target_type == "accommodation_type"
+                and (
+                    not accommodation_type
+                    or accommodation_type.property_id != prop
+                )
+            )
+            or (target_type == "property" and accommodation_type)
+        ):
+            return None
+        return {
+            "name": name,
+            "property_id": prop.id,
+            "target_type": target_type,
+            "accommodation_type_id": accommodation_type.id or False,
+        }
+
+    @http.route(
+        "/my/offers/wizard/discount",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def offer_wizard_discount(self, **post):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        state = self._offer_wizard_target(post)
+        if not state:
+            return self._redirect("/my/offers", "error")
+        return self._render_offer_wizard(2, state)
+
+    @http.route(
+        "/my/offers/wizard/back",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def offer_wizard_back(self, **post):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        state = self._offer_wizard_target(post)
+        if not state:
+            return self._redirect("/my/offers", "error")
+        try:
+            step = int(post.get("back_step", "1"))
+        except ValueError:
+            return request.not_found()
+        if step not in (1, 2):
+            return request.not_found()
+        state.update(post)
+        return self._render_offer_wizard(step, state)
+
+    @http.route(
+        "/my/offers/wizard/requirements",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def offer_wizard_requirements(self, **post):
+        if not request.env.user.has_group(GROUP):
+            return request.not_found()
+        state = self._offer_wizard_target(post)
+        if not state:
+            return self._redirect("/my/offers", "error")
+        try:
+            date_start = fields.Date.to_date(post.get("date_start"))
+            date_end = fields.Date.to_date(post.get("date_end"))
+        except (TypeError, ValueError):
+            date_start = date_end = None
+        discount_value = _to_float(post.get("discount_value"))
+        audience = post.get("audience")
+        discount_type = post.get("discount_type")
+        if (
+            not date_start
+            or not date_end
+            or date_end < date_start
+            or audience not in ("affiliates", "all")
+            or discount_type not in ("percentage", "fixed", "free_days")
+            or discount_value is None
+            or discount_value <= 0
+            or (discount_type == "percentage" and discount_value > 100)
+            or (
+                discount_type == "free_days"
+                and not discount_value.is_integer()
+            )
+        ):
+            return self._render_offer_wizard(2, post, error=True)
+        state.update(
+            {
+                "date_start": date_start.isoformat(),
+                "date_end": date_end.isoformat(),
+                "audience": audience,
+                "discount_type": discount_type,
+                "discount_value": discount_value,
+            }
+        )
+        return self._render_offer_wizard(3, state)
 
     @http.route("/my/offers/<int:offer_id>", type="http", auth="user", website=True)
     def offer_edit(self, offer_id, **kw):
@@ -1025,7 +1181,20 @@ class ProviderPanel(http.Controller):
             or (target_type == "property" and accommodation_type)
             or (offer and offer.property_id != prop)
         ):
+            if post.get("wizard") == "1" and prop:
+                return self._render_offer_wizard(3, post, error=True)
             return self._redirect("/my/offers", "error")
+        if (
+            post.get("wizard") == "1"
+            and (
+                requirement_value <= 0
+                or (
+                    requirement_type in ("days", "people")
+                    and not requirement_value.is_integer()
+                )
+            )
+        ):
+            return self._render_offer_wizard(3, post, error=True)
         vals = {
             "name": name,
             "property_id": prop.id,
@@ -1045,6 +1214,8 @@ class ProviderPanel(http.Controller):
                 return self._redirect(f"/my/offers/{offer.id}", "saved")
             offer = request.env["pms.reservation.offer"].create(vals)
         except ValidationError:
+            if post.get("wizard") == "1":
+                return self._render_offer_wizard(3, post, error=True)
             return self._redirect("/my/offers", "error")
         return self._redirect(f"/my/offers/{offer.id}", "created")
 

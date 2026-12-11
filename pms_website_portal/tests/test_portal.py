@@ -89,6 +89,7 @@ class TestProviderPortal(HttpCase):
         r = self._get("/my")
         self.assertEqual(r.status_code, 200)
         self.assertIn("ts-app", r.text)
+        self.assertIn('href="/my/offers/new"', r.text)
         self.assertIn("Hotel A", r.text + self._get("/my/properties").text)
 
     def test_non_provider_keeps_default_portal(self):
@@ -473,6 +474,62 @@ class TestProviderPortal(HttpCase):
         )
         self.assertEqual(response.status_code, 303)
         self.assertFalse(house_offer.exists())
+
+    def test_provider_can_create_offer_through_wizard(self):
+        prop = self.mutual["a"]["prop"]
+        response = self._get(f"/my/offers/new?property_id={prop.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Precio afectado", response.text)
+
+        response = self._post(
+            "/my/offers/wizard/discount",
+            {
+                "name": "Oferta guiada",
+                "property_id": prop.id,
+                "target_type": "property",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Configura el descuento y su vigencia", response.text)
+
+        response = self._post(
+            "/my/offers/wizard/requirements",
+            {
+                "name": "Oferta guiada",
+                "property_id": prop.id,
+                "target_type": "property",
+                "date_start": "2030-01-01",
+                "date_end": "2030-01-31",
+                "audience": "all",
+                "discount_type": "percentage",
+                "discount_value": "10",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("¿Qué requisito debe cumplir la reserva?", response.text)
+
+        response = self._post(
+            "/my/offers/save",
+            {
+                "wizard": "1",
+                "name": "Oferta guiada",
+                "property_id": prop.id,
+                "target_type": "property",
+                "date_start": "2030-01-01",
+                "date_end": "2030-01-31",
+                "audience": "all",
+                "discount_type": "percentage",
+                "discount_value": "10",
+                "requirement_type": "days",
+                "requirement_value": "2",
+            },
+        )
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(
+            self.env["pms.reservation.offer"].search(
+                [("name", "=", "Oferta guiada"), ("property_id", "=", prop.id)]
+            )
+        )
 
     def test_provider_cannot_create_offer_for_another_mutual(self):
         foreign_offer = self.env["pms.reservation.offer"].create(

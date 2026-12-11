@@ -1,7 +1,7 @@
 <odoo>
     <record id="pms_reservation_offer_view_form" model="ir.ui.view">
         <field name="name">pms.reservation.offer.view.form</field>
-        <field name="model">pms.reservation.offer</field>
+        <field name="visibility">public</field>
         <field name="arch" type="xml">
             <form string="Reservation Offer">
                 <sheet>
