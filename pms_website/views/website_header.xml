@@ -18,7 +18,17 @@
                         <a href="/#como">Cómo funciona</a>
                         <a href="/#mutual">Para mutuales</a>
                         <a href="/#faq">Ayuda</a>
-                        <a class="amu-header-login" href="/web/login">Entrá con tu mutual</a>
+                        <a
+                            t-if="is_public_user"
+                            class="amu-header-login"
+                            href="/web/login"
+                        >Entrá con tu mutual</a>
+                        <a
+                            t-else=""
+                            class="amu-header-login"
+                            href="/my/account"
+                            t-out="request.env.user.name"
+                        />
                     </nav>
                     <div class="amu-header-social" aria-label="Redes sociales">
                         <a
@@ -77,7 +87,17 @@
                         <a href="/#como">Cómo funciona</a>
                         <a href="/#mutual">Para mutuales</a>
                         <a href="/#faq">Ayuda</a>
-                        <a class="amu-drawer-cta" href="/web/login">Entrá con tu mutual</a>
+                        <a
+                            t-if="is_public_user"
+                            class="amu-drawer-cta"
+                            href="/web/login"
+                        >Entrá con tu mutual</a>
+                        <a
+                            t-else=""
+                            class="amu-drawer-cta"
+                            href="/my/account"
+                            t-out="request.env.user.name"
+                        />
                     </nav>
                 </div>
             </header>

@@ -483,6 +483,14 @@ class TestPmsWebsiteHttp(HttpCase):
                 ]
             }
         )
+        cls.env["res.users"].with_context(no_reset_password=True).create(
+            {
+                "name": "Pase AR Test User",
+                "login": "pms_website_header_test",
+                "password": "pms_website_header_test",
+                "group_ids": [(6, 0, [cls.env.ref("base.group_portal").id])],
+            }
+        )
 
     def _create_published_property(self, name, city):
         return self.env["pms.property"].create(
@@ -504,6 +512,7 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertIn(b"amu-homepage", response.content)
         self.assertIn(b"amu-hero-banner", response.content)
         self.assertIn(b"/pms_website/static/img/logo-dark.png", response.content)
+        self.assertIn(b'href="/web/login"', response.content)
         self.assertIn(
             b"Tu pr\xc3\xb3xima estad\xc3\xada es mejor con pase.ar", response.content
         )
@@ -532,6 +541,15 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertIn(b"/pms_website/static/img/ciudad.JPG", response.content)
         self.assertIn(b"El Calafate", response.content)
         self.assertIn(b"/properties?city=Mar%20del%20Plata", response.content)
+
+    def test_homepage_header_shows_profile_for_logged_in_user(self):
+        self.authenticate("pms_website_header_test", "pms_website_header_test")
+        response = self.url_open("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'href="/my/account"', response.content)
+        self.assertGreaterEqual(response.content.count(b"Pase AR Test User"), 2)
+        self.assertNotIn(b'href="/web/login"', response.content)
 
     def test_property_page_public(self):
         response = self.url_open(self.property.website_url)
