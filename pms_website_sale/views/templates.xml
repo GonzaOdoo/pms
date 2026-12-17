@@ -569,33 +569,72 @@
                         </aside>
 
                         <div class="amu-results-list">
-                            <div class="amu-results-toolbar">
-                                <span class="amu-results-toolbar-label">Ver como</span>
+                            <header class="amu-property-results-header">
+                                <div class="amu-property-results-top">
+                                    <h1 class="amu-property-results-title">
+                                        <t t-if="search_count == 1">1 alojamiento</t>
+                                        <t t-else=""><t t-out="search_count"/> alojamientos</t>
+                                        en
+                                        <t t-out="search_city or location_city or 'todos los destinos'"/>
+                                    </h1>
+                                    <div class="amu-property-results-actions">
+                                        <button type="button" class="amu-results-action">
+                                            Ordenar: Mejor para familias
+                                            <i class="fa fa-angle-down" aria-hidden="true"/>
+                                        </button>
+                                        <button type="button" class="amu-results-action">
+                                            <i class="fa fa-map-o" aria-hidden="true"/>
+                                            Ver mapa
+                                        </button>
+                                    </div>
+                                </div>
                                 <div
-                                    class="amu-view-switch"
-                                    role="group"
-                                    aria-label="Presentación de alojamientos"
+                                    t-if="category or selected_property_type or selected_amenity_ids"
+                                    class="amu-active-filters"
+                                    aria-label="Filtros seleccionados"
                                 >
                                     <button
+                                        t-if="category"
                                         type="button"
-                                        class="amu-view-button"
-                                        data-results-view="list"
-                                        aria-pressed="true"
+                                        class="amu-active-filter"
+                                        data-remove-filter="category"
+                                        t-att-aria-label="'Quitar filtro ' + category.display_name"
                                     >
-                                        <i class="fa fa-list" aria-hidden="true" />
-                                        <span>Lista</span>
+                                        <t t-out="category.display_name"/>
+                                        <span aria-hidden="true">×</span>
                                     </button>
                                     <button
+                                        t-foreach="property_types"
+                                        t-as="active_property_type"
+                                        t-if="selected_property_type == active_property_type[0]"
                                         type="button"
-                                        class="amu-view-button"
-                                        data-results-view="grid"
-                                        aria-pressed="false"
+                                        class="amu-active-filter"
+                                        data-remove-filter="property_type"
+                                        t-att-aria-label="'Quitar filtro ' + active_property_type[1]"
                                     >
-                                        <i class="fa fa-th-large" aria-hidden="true" />
-                                        <span>Cuadrícula</span>
+                                        <t t-out="active_property_type[1]"/>
+                                        <span aria-hidden="true">×</span>
                                     </button>
+                                    <t t-foreach="amenity_filter_groups" t-as="active_amenity_group">
+                                        <t
+                                            t-foreach="active_amenity_group['amenities']"
+                                            t-as="active_amenity"
+                                        >
+                                            <button
+                                                t-if="active_amenity.id in selected_amenity_ids"
+                                                type="button"
+                                                class="amu-active-filter"
+                                                data-remove-filter="amenity"
+                                                t-att-data-filter-value="active_amenity.id"
+                                                t-att-aria-label="'Quitar filtro ' + active_amenity.name"
+                                            >
+                                                <t t-out="active_amenity.name"/>
+                                                <span aria-hidden="true">×</span>
+                                            </button>
+                                        </t>
+                                    </t>
                                 </div>
-                            </div>
+                            </header>
                             <div class="amu-property-grid" data-results-grid="">
                                 <article
                                     t-foreach="properties"

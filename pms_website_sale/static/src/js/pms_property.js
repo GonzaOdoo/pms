@@ -402,6 +402,31 @@
             });
         }
 
+        document.querySelectorAll("[data-remove-filter]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const url = new URL(window.location.href);
+                const filter = button.dataset.removeFilter;
+                if (filter === "amenity") {
+                    const remainingAmenities = url.searchParams
+                        .getAll("amenity_ids")
+                        .filter((id) => id !== button.dataset.filterValue);
+                    url.searchParams.delete("amenity_ids");
+                    remainingAmenities.forEach((id) => {
+                        url.searchParams.append("amenity_ids", id);
+                    });
+                } else if (filter === "category") {
+                    url.searchParams.delete("category");
+                    if (url.pathname.includes("/property/category/")) {
+                        url.pathname = "/property";
+                    }
+                } else if (filter === "property_type") {
+                    url.searchParams.delete("property_type");
+                }
+                url.searchParams.delete("page");
+                window.location.assign(url.toString());
+            });
+        });
+
         document.querySelectorAll(".amu-search-guests").forEach((occupancy) => {
             const trigger = occupancy.querySelector("[data-occupancy-trigger]");
             const popover = occupancy.querySelector(".amu-occupancy-popover");

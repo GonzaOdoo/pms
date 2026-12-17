@@ -87,8 +87,10 @@ class TestWebsiteSaleControllers(HttpCase):
             f"/web/image/pms.property.image/{image.id}/image_1024".encode(),
             response.content,
         )
-        self.assertIn(b'data-results-view="list"', response.content)
-        self.assertIn(b'data-results-view="grid"', response.content)
+        self.assertIn(b"amu-property-results-header", response.content)
+        self.assertIn(b"Ordenar: Mejor para familias", response.content)
+        self.assertIn(b"Ver mapa", response.content)
+        self.assertNotIn(b"data-results-view", response.content)
         self.assertIn(b"class=\"amu-property-grid\"", response.content)
         self.assertIn(b"amu-property-filters", response.content)
         self.assertIn("¿Con quién vas?".encode(), response.content)
@@ -279,6 +281,7 @@ class TestWebsiteSaleControllers(HttpCase):
         self.assertIn(b'data-date-picker', response.content)
         self.assertIn(b'name="guest_select"', response.content)
         self.assertIn(b'name="amenity_ids"', response.content)
+        self.assertIn(b'data-remove-filter="amenity"', response.content)
         self.assertIn(b"Private balcony", response.content)
 
     def test_property_search_hides_parent_with_children(self):
