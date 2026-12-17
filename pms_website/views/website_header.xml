@@ -19,14 +19,14 @@
                         <a href="/#mutual">Para mutuales</a>
                         <a href="/#faq">Ayuda</a>
                         <a
-                            t-if="is_public_user"
+                            t-if="request.env.user._is_public()"
                             class="amu-header-login"
                             href="/web/login"
                         >Entrá con tu mutual</a>
                         <a
                             t-else=""
                             class="amu-header-login"
-                            href="/my/account"
+                            href="/my"
                             t-out="request.env.user.name"
                         />
                     </nav>
@@ -88,14 +88,14 @@
                         <a href="/#mutual">Para mutuales</a>
                         <a href="/#faq">Ayuda</a>
                         <a
-                            t-if="is_public_user"
+                            t-if="request.env.user._is_public()"
                             class="amu-drawer-cta"
                             href="/web/login"
                         >Entrá con tu mutual</a>
                         <a
                             t-else=""
                             class="amu-drawer-cta"
-                            href="/my/account"
+                            href="/my"
                             t-out="request.env.user.name"
                         />
                     </nav>

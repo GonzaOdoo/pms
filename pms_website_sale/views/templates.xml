@@ -395,20 +395,6 @@
                         </button>
                     </form>
 
-                    <div class="amu-results-heading">
-                        <div>
-                            <p class="amu-eyebrow">ENCONTRÁ TU PRÓXIMA ESTADÍA</p>
-                            <h1>
-                                <t t-if="search_city">Alojamientos en <t t-out="search_city" /></t>
-                                <t t-else="">Explorá nuestros alojamientos</t>
-                            </h1>
-                            <p class="amu-results-count">
-                                <t t-out="search_count" /> alojamientos disponibles
-                            </p>
-                        </div>
-                        <a class="amu-results-reset" href="/property">Limpiar búsqueda</a>
-                    </div>
-
                     <div class="amu-results-layout">
                         <aside class="amu-filter-sidebar">
                             <form action="/property" method="get" class="amu-filter-form">
