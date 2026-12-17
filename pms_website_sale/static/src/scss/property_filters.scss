@@ -1,0 +1,130 @@
+.amu-property-filters {
+    position: sticky;
+    top: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.amu-property-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.amu-property-filter-mobile-header {
+    display: none;
+}
+
+.amu-property-filters .amu-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+}
+
+.amu-property-filters .amu-filter-group legend {
+    margin: 0 0 2px;
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.amu-travel-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.amu-travel-chip {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    padding: 0 12px;
+    border: 1px solid #d7c6a9;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--amu-ink);
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.amu-travel-chip[aria-pressed="true"] {
+    border-color: var(--amu-ink);
+    background: var(--amu-ink);
+    color: #fff;
+}
+
+.amu-travel-chip:focus-visible,
+.amu-property-filter-mobile-submit:focus-visible {
+    outline: 2px solid var(--amu-sea);
+    outline-offset: 2px;
+}
+
+.amu-filter-info {
+    padding: 16px;
+    border-radius: 16px;
+    background: #e6eff3;
+    color: #21415e;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.45;
+}
+
+.amu-filter-info strong {
+    font-weight: 600;
+}
+
+.amu-property-filters .amu-amenity-filters {
+    display: flex;
+    max-height: none;
+    flex-direction: column;
+    gap: 24px;
+    overflow: visible;
+}
+
+.amu-property-filters .amu-amenity-filters h3 {
+    padding: 0;
+    border: 0;
+}
+
+.amu-property-filters .amu-filter-option {
+    min-height: 36px;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 300;
+}
+
+.amu-property-filters .amu-filter-option input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--amu-sea);
+}
+
+@media (max-width: 767.98px) {
+    .amu-property-filter-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .amu-property-filter-mobile-header strong {
+        font-size: 18px;
+    }
+
+    .amu-property-filter-mobile-submit {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--amu-ink);
+        color: #fff;
+        font-family: "AMU Oswald", sans-serif;
+        font-size: 14px;
+        cursor: pointer;
+    }
+}

@@ -90,6 +90,10 @@ class TestWebsiteSaleControllers(HttpCase):
         self.assertIn(b'data-results-view="list"', response.content)
         self.assertIn(b'data-results-view="grid"', response.content)
         self.assertIn(b"class=\"amu-property-grid\"", response.content)
+        self.assertIn(b"amu-property-filters", response.content)
+        self.assertIn("¿Con quién vas?".encode(), response.content)
+        self.assertIn(b"En familia", response.content)
+        self.assertIn(b"amu-amenity-filters", response.content)
 
     def test_property_rates_use_general_fallback_on_directory_and_detail(self):
         self.env["pms.accommodation.type"].create(

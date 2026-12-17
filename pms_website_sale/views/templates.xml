@@ -396,8 +396,15 @@
                     </form>
 
                     <div class="amu-results-layout">
-                        <aside class="amu-filter-sidebar">
-                            <form action="/property" method="get" class="amu-filter-form">
+                        <aside
+                            class="amu-filter-sidebar amu-property-filters"
+                            aria-label="Filtros"
+                        >
+                            <form
+                                action="/property"
+                                method="get"
+                                class="amu-filter-form amu-property-filter-form"
+                            >
                                 <input
                                     type="hidden"
                                     name="search"
@@ -440,7 +447,69 @@
                                     name="category"
                                     t-att-value="category.id"
                                 />
-                                <h2>Filtros</h2>
+                                <div class="amu-property-filter-mobile-header">
+                                    <strong>Filtros</strong>
+                                    <button class="amu-property-filter-mobile-submit" type="submit">
+                                        Ver resultados
+                                    </button>
+                                </div>
+                                <fieldset class="amu-filter-group amu-travel-filter">
+                                    <legend>¿Con quién vas?</legend>
+                                    <div
+                                        class="amu-travel-options"
+                                        role="group"
+                                        aria-label="Tipo de viaje"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="amu-travel-chip"
+                                            data-seg="fam"
+                                            aria-pressed="true"
+                                        >
+                                            En familia
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="amu-travel-chip"
+                                            data-seg="par"
+                                            aria-pressed="false"
+                                        >
+                                            En pareja
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="amu-travel-chip"
+                                            data-seg="ami"
+                                            aria-pressed="false"
+                                        >
+                                            Con amigos
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="amu-travel-chip"
+                                            data-seg="gru"
+                                            aria-pressed="false"
+                                        >
+                                            En grupo
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="amu-travel-chip"
+                                            data-seg="tra"
+                                            aria-pressed="false"
+                                        >
+                                            Por trabajo
+                                        </button>
+                                    </div>
+                                </fieldset>
+                                <div class="amu-filter-info">
+                                    <strong>
+                                        Mostrando alojamientos donde entran las
+                                        <t t-out="search_adults + search_children" />
+                                        personas de tu grupo.
+                                    </strong>
+                                    Los precios ya incluyen a los chicos según su edad.
+                                </div>
                                 <fieldset class="amu-filter-group">
                                     <legend>Tipo de Habitación</legend>
                                     <label class="amu-filter-option">
