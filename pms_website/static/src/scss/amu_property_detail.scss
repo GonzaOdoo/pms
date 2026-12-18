@@ -1,0 +1,316 @@
+.amu-property-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: #62676b;
+    font-size: 14px;
+}
+
+.amu-property-breadcrumb a {
+    color: inherit;
+}
+
+.amu-property-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.amu-property-heading-copy {
+    min-width: 0;
+}
+
+.amu-property-heading h1 {
+    margin: 0 0 6px;
+    font-family: "AMU Gravitas", Georgia, serif;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 400;
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.amu-property-heading-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    color: #62676b;
+    font-size: 16px;
+    font-weight: 300;
+}
+
+.amu-property-heading-meta strong {
+    color: var(--amu-ink);
+    font-weight: 600;
+}
+
+.amu-property-heading-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.amu-property-action {
+    min-height: 48px;
+    padding: 9px 18px;
+    border: 1px solid #d6c6a9;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--amu-ink);
+    font: 500 15px/1.2 "AMU Oswald", sans-serif;
+}
+
+.amu-property-action:hover,
+.amu-property-action:focus-visible {
+    background: #fbf6ec;
+}
+
+.amu-detail-gallery {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    height: clamp(340px, 43vw, 510px);
+    margin-bottom: clamp(34px, 5vw, 58px);
+    overflow: hidden;
+    border-radius: 22px;
+    background: #e2ded5;
+}
+
+.amu-detail-gallery-main,
+.amu-detail-gallery-thumbnail,
+.amu-detail-gallery-fallback {
+    position: relative;
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: #e2ded5;
+    cursor: pointer;
+}
+
+.amu-detail-gallery-main {
+    grid-row: 1 / -1;
+}
+
+.amu-detail-gallery-single .amu-detail-gallery-main {
+    grid-column: 1 / -1;
+}
+
+.amu-detail-gallery-side {
+    display: contents;
+}
+
+.amu-detail-gallery-thumbnail img,
+.amu-detail-gallery-main img,
+.amu-detail-gallery-fallback img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 220ms ease;
+}
+
+.amu-detail-gallery [data-gallery-open]:hover img,
+.amu-detail-gallery [data-gallery-open]:focus-visible img {
+    transform: scale(1.025);
+}
+
+.amu-gallery-stamp {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: clamp(70px, 8vw, 100px);
+    height: auto;
+}
+
+.amu-gallery-more {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--amu-ink);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.amu-detail-gallery-fallback,
+.amu-detail-gallery-empty {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+}
+
+.amu-detail-gallery-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: #62676b;
+    font-size: 15px;
+}
+
+.amu-detail-gallery-empty i {
+    color: var(--amu-mountain);
+    font-size: 34px;
+}
+
+.amu-gallery-image-data {
+    display: none;
+}
+
+.amu-gallery-lightbox {
+    width: min(96vw, 1200px);
+    max-width: none;
+    max-height: 94vh;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: #fff;
+}
+
+.amu-gallery-lightbox::backdrop {
+    background: rgb(20 24 30 / 92%);
+}
+
+.amu-gallery-lightbox-content {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: 16px;
+}
+
+.amu-gallery-lightbox figure {
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+}
+
+.amu-gallery-lightbox-image {
+    display: block;
+    width: 100%;
+    max-height: 82vh;
+    object-fit: contain;
+}
+
+.amu-gallery-lightbox-count {
+    padding-top: 12px;
+    font-size: 14px;
+}
+
+.amu-gallery-lightbox-close,
+.amu-gallery-lightbox-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 50%;
+    background: rgb(20 24 30 / 50%);
+    color: #fff;
+    cursor: pointer;
+}
+
+.amu-gallery-lightbox-close:hover,
+.amu-gallery-lightbox-nav:hover,
+.amu-gallery-lightbox-close:focus-visible,
+.amu-gallery-lightbox-nav:focus-visible {
+    background: rgb(255 255 255 / 20%);
+}
+
+.amu-gallery-lightbox [hidden] {
+    display: none;
+}
+
+.amu-gallery-lightbox-close {
+    position: absolute;
+    top: -54px;
+    right: 0;
+}
+
+@media (max-width: 640px) {
+    .amu-property-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .amu-property-heading-actions {
+        align-self: flex-end;
+    }
+
+    .amu-property-action {
+        min-height: 42px;
+        padding: 8px 14px;
+    }
+
+    .amu-detail-gallery {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        height: auto;
+        gap: 8px;
+        margin-bottom: 32px;
+    }
+
+    .amu-detail-gallery-main,
+    .amu-detail-gallery-fallback,
+    .amu-detail-gallery-empty {
+        grid-row: auto;
+        min-height: 0;
+        aspect-ratio: 4 / 3;
+    }
+
+    .amu-detail-gallery-main:only-child {
+        grid-column: 1;
+    }
+
+    .amu-detail-gallery-side {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: minmax(105px, 1fr);
+        gap: 8px;
+    }
+
+    .amu-detail-gallery-side-vertical {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .amu-detail-gallery-thumbnail:only-child {
+        grid-column: 1 / -1;
+    }
+
+    .amu-gallery-lightbox-content {
+        grid-template-columns: 36px minmax(0, 1fr) 36px;
+        gap: 6px;
+    }
+
+    .amu-gallery-lightbox-close,
+    .amu-gallery-lightbox-nav {
+        width: 36px;
+        height: 36px;
+    }
+
+    .amu-gallery-lightbox-close {
+        top: -46px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .amu-detail-gallery img {
+        transition: none;
+    }
+}

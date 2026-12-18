@@ -1,0 +1,235 @@
+<odoo>
+    <template id="property_detail_header" name="Property Detail Header">
+        <nav class="amu-property-breadcrumb" aria-label="Migas de pan">
+            <a href="/properties">← Volver a los resultados</a>
+            <span aria-hidden="true">·</span>
+            <span t-if="property.state_id" t-out="property.state_id.name" />
+            <span t-if="property.state_id and property.city" aria-hidden="true">›</span>
+            <span t-if="property.city" t-out="property.city" />
+        </nav>
+
+        <header class="amu-property-heading">
+            <div class="amu-property-heading-copy">
+                <h1 itemprop="name" t-field="property.name" />
+                <p class="amu-property-heading-meta">
+                    <strong aria-label="Calificación: cero">★ 0,0</strong>
+                    <span aria-hidden="true">·</span>
+                    <span>0 reseñas de familias</span>
+                </p>
+            </div>
+            <div class="amu-property-heading-actions">
+                <button class="amu-property-action" type="button">Compartir</button>
+                <button
+                    class="amu-property-action"
+                    type="button"
+                    data-fav=""
+                    aria-pressed="false"
+                >
+                    Guardar
+                </button>
+            </div>
+        </header>
+
+        <section
+            t-attf-class="amu-detail-gallery #{'amu-detail-gallery-single' if len(property_images) &lt;= 1 else ''}"
+            aria-label="Fotos de la propiedad"
+            data-property-gallery=""
+        >
+            <t t-if="property_images">
+                <button
+                    class="amu-detail-gallery-main"
+                    type="button"
+                    data-gallery-open=""
+                    data-gallery-index="0"
+                    t-att-aria-label="'Abrir imagen 1 de %s' % len(property_images)"
+                >
+                    <img
+                        t-att-src="'/web/image/pms.property.image/%s/image_1920' % property_images[0].id"
+                        t-att-alt="property_images[0].name or property.name"
+                        fetchpriority="high"
+                    />
+                    <svg
+                        class="amu-gallery-stamp"
+                        width="100"
+                        height="100"
+                        viewBox="0 0 100 100"
+                        aria-hidden="true"
+                    >
+                        <defs>
+                            <path
+                                id="amu-gallery-stamp-top"
+                                d="M50 50m-34 0a34 34 0 1 1 68 0"
+                            />
+                            <path
+                                id="amu-gallery-stamp-bottom"
+                                d="M50 50m-38 0a38 38 0 0 0 76 0"
+                            />
+                        </defs>
+                        <circle cx="50" cy="50" r="47" fill="#FBF6EC" />
+                        <circle
+                            cx="50"
+                            cy="50"
+                            r="44"
+                            fill="none"
+                            stroke="#2B2E37"
+                            stroke-width="2"
+                        />
+                        <circle
+                            cx="50"
+                            cy="50"
+                            r="40"
+                            fill="none"
+                            stroke="#2B2E37"
+                            stroke-width=".8"
+                            stroke-dasharray="2 2"
+                        />
+                        <circle
+                            cx="50"
+                            cy="50"
+                            r="24"
+                            fill="none"
+                            stroke="#2B2E37"
+                            stroke-width="1.2"
+                        />
+                        <text
+                            font-family="AMU Oswald"
+                            font-weight="600"
+                            font-size="9.5"
+                            letter-spacing="1.3"
+                            fill="#2B2E37"
+                        >
+                            <textPath
+                                href="#amu-gallery-stamp-top"
+                                startOffset="50%"
+                                text-anchor="middle"
+                            >
+                                <t t-out="property.city or 'TU ALOJAMIENTO'" />
+                            </textPath>
+                        </text>
+                        <text
+                            font-family="AMU Oswald"
+                            font-weight="500"
+                            font-size="8.5"
+                            letter-spacing="1.3"
+                            fill="#2B2E37"
+                        >
+                            <textPath
+                                href="#amu-gallery-stamp-bottom"
+                                startOffset="50%"
+                                text-anchor="middle"
+                            >
+                                <t t-out="property.state_id.name if property.state_id else 'ARGENTINA'" />
+                            </textPath>
+                        </text>
+                        <g transform="translate(38 38)">
+                            <path
+                                d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"
+                                fill="#2B2E37"
+                            />
+                            <circle cx="12" cy="12" r="1.8" fill="#FBF6EC" />
+                        </g>
+                    </svg>
+                </button>
+                <div
+                    t-if="len(property_images) > 1"
+                    t-attf-class="amu-detail-gallery-side #{'amu-detail-gallery-side-vertical' if len(property_images) &lt;= 3 else ''}"
+                >
+                    <button
+                        t-foreach="property_images[1:5]"
+                        t-as="property_image"
+                        class="amu-detail-gallery-thumbnail"
+                        type="button"
+                        data-gallery-open=""
+                        t-att-data-gallery-index="property_image_index + 1"
+                        t-att-aria-label="'Abrir imagen %s de %s' % (property_image_index + 2, len(property_images))"
+                    >
+                        <img
+                            t-att-src="'/web/image/pms.property.image/%s/image_1920' % property_image.id"
+                            t-att-alt="property_image.name or property.name"
+                            loading="lazy"
+                        />
+                        <span
+                            t-if="property_image_index == 3 and len(property_images) > 5"
+                            class="amu-gallery-more"
+                        >
+                            Ver las
+                            <t t-out="len(property_images)" />
+                            fotos
+                        </span>
+                    </button>
+                </div>
+            </t>
+            <t t-elif="property.image_1920">
+                <button
+                    class="amu-detail-gallery-fallback"
+                    type="button"
+                    data-gallery-open=""
+                    data-gallery-index="0"
+                    aria-label="Abrir foto de la propiedad"
+                >
+                    <img
+                        t-att-src="website.image_url(property, 'image_1024')"
+                        t-att-alt="property.name"
+                        fetchpriority="high"
+                    />
+                </button>
+            </t>
+            <div t-else="" class="amu-detail-gallery-empty">
+                <i class="fa fa-picture-o" aria-hidden="true" />
+                <span>Pronto habrá fotos de este alojamiento</span>
+            </div>
+
+            <div t-if="property_images" class="amu-gallery-image-data" hidden="">
+                <span
+                    t-foreach="property_images"
+                    t-as="gallery_image"
+                    t-att-data-gallery-src="'/web/image/pms.property.image/%s/image_1920' % gallery_image.id"
+                    t-att-data-gallery-alt="gallery_image.name or property.name"
+                />
+            </div>
+            <div t-elif="property.image_1920" class="amu-gallery-image-data" hidden="">
+                <span
+                    t-att-data-gallery-src="'/web/image/pms.property/%s/image_1920' % property.id"
+                    t-att-data-gallery-alt="property.name"
+                />
+            </div>
+
+            <dialog
+                t-if="property_images or property.image_1920"
+                class="amu-gallery-lightbox"
+                aria-label="Galería de fotos"
+            >
+                <div class="amu-gallery-lightbox-content">
+                    <button
+                        class="amu-gallery-lightbox-close"
+                        type="button"
+                        aria-label="Cerrar galería"
+                        data-gallery-close=""
+                    >
+                        <i class="fa fa-times" aria-hidden="true" />
+                    </button>
+                    <button
+                        class="amu-gallery-lightbox-nav amu-gallery-lightbox-previous"
+                        type="button"
+                        aria-label="Foto anterior"
+                        data-gallery-previous=""
+                    >
+                        <i class="fa fa-chevron-left" aria-hidden="true" />
+                    </button>
+                    <figure>
+                        <img class="amu-gallery-lightbox-image" alt="" />
+                        <figcaption class="amu-gallery-lightbox-count" />
+                    </figure>
+                    <button
+                        class="amu-gallery-lightbox-nav amu-gallery-lightbox-next"
+                        type="button"
+                        aria-label="Foto siguiente"
+                        data-gallery-next=""
+                    >
+                        <i class="fa fa-chevron-right" aria-hidden="true" />
+                    </button>
+                </div>
+            </dialog>
+        </section>
+    </template>
+</odoo>

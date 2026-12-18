@@ -24,6 +24,7 @@
         "views/homepage_values.xml",
         "views/homepage.xml",
         "views/website_menu.xml",
+        "views/property_detail_header.xml",
         "views/pms_property_template.xml",
         "views/pms_property.xml",
         "views/pms_amenity_views.xml",
@@ -32,10 +33,12 @@
     "assets": {
         "web.assets_frontend": [
             "pms_website/static/src/scss/amu_website.scss",
+            "pms_website/static/src/scss/amu_property_detail.scss",
             "pms_website/static/src/scss/amu_website_header.scss",
             "pms_website/static/src/scss/amu_website_homepage.scss",
             "pms_website/static/src/scss/amu_website_destinations.scss",
             "pms_website/static/src/scss/amu_website_values.scss",
+            "pms_website/static/src/js/property_gallery.js",
         ],
     },
 }
