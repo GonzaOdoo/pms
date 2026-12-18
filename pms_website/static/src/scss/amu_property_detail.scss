@@ -181,7 +181,7 @@
 }
 
 .amu-gallery-lightbox::backdrop {
-    background: rgb(20 24 30 / 92%);
+    background: rgba(20, 24, 30, 0.92);
 }
 
 .amu-gallery-lightbox-content {
@@ -217,9 +217,9 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    border: 1px solid rgb(255 255 255 / 55%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
     border-radius: 50%;
-    background: rgb(20 24 30 / 50%);
+    background: rgba(20, 24, 30, 0.5);
     color: #fff;
     cursor: pointer;
 }
@@ -228,7 +228,7 @@
 .amu-gallery-lightbox-nav:hover,
 .amu-gallery-lightbox-close:focus-visible,
 .amu-gallery-lightbox-nav:focus-visible {
-    background: rgb(255 255 255 / 20%);
+    background: rgba(255, 255, 255, 0.2);
 }
 
 .amu-gallery-lightbox [hidden] {
