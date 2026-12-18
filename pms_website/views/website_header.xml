@@ -13,7 +13,7 @@
                             alt="Pase AR"
                         />
                     </a>
-                    <nav class="amu-header-nav" aria-label="Principal">
+                    <nav id="top_menu" class="amu-header-nav" aria-label="Principal">
                         <a href="/#destinos">Destinos</a>
                         <a href="/#como">Cómo funciona</a>
                         <a href="/#mutual">Para mutuales</a>

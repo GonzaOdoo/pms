@@ -170,7 +170,7 @@
 }
 
 .amu-gallery-lightbox {
-    width: min(96vw, 1200px);
+    width: #{'min(96vw, 1200px)'};
     max-width: none;
     max-height: 94vh;
     padding: 0;
