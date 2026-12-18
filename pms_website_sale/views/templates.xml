@@ -641,7 +641,7 @@
                                     t-as="property"
                                     class="amu-property-card"
                                 >
-                                   <a
+                                    <a
                                         class="amu-property-image"
                                         t-att-href="property.website_url"
                                         t-att-aria-label="property.name"
@@ -661,31 +661,24 @@
                                             class="w-100 h-100"
                                             style="object-fit: cover;"
                                         />
-                                    
                                         <span
                                             class="amu-property-type"
-                                            t-out="'Hotel' if property.property_type == 'hotel' else 'Casa o apartamento'"
+                                            t-out="'Hotel' if property.property_type == 'hotel' else ('Camping' if property.property_type == 'camping' else 'Casa o apartamento')"
                                         />
                                     </a>
                                     <div class="amu-property-info">
-                                        <div class="amu-property-title-row">
-                                            <div>
-                                                <p class="amu-property-location">
-                                                    <i class="fa fa-map-marker" aria-hidden="true" />
-                                                    <span t-out="property.city or 'Argentina'" />
-                                                </p>
-                                                <h2>
-                                                    <a t-att-href="property.website_url" t-out="property.name" />
-                                                </h2>
-                                            </div>
+                                        <p class="amu-property-location">
+                                            <i class="fa fa-map-marker" aria-hidden="true" />
                                             <span
-                                                t-if="property.no_of_guests"
-                                                class="amu-property-guests"
-                                            >
-                                                <i class="fa fa-user-o" aria-hidden="true" />
-                                                Hasta <t t-out="property.no_of_guests" /> huéspedes
-                                            </span>
-                                        </div>
+                                                t-out="property.city or property.state_id.name or property.country_id.name or 'Ubicación no especificada'"
+                                            />
+                                        </p>
+                                        <h2 class="amu-property-card-title">
+                                            <a
+                                                t-att-href="property.website_url"
+                                                t-out="property.name"
+                                            />
+                                        </h2>
                                         <div
                                             t-if="property.website_description1"
                                             class="amu-property-description"
@@ -701,7 +694,7 @@
                                         </p>
                                         <t
                                             t-set="card_amenities"
-                                            t-value="property.amenity_ids.filtered(lambda amenity: amenity.is_main_amenity)[:4]"
+                                            t-value="property.amenity_ids.filtered(lambda amenity: amenity.is_main_amenity)[:4] or property.amenity_ids[:4]"
                                         />
                                         <div
                                             t-if="card_amenities"
@@ -715,9 +708,10 @@
                                             />
                                         </div>
                                         <div class="amu-property-meta">
-                                            <span t-if="property.qty_bedroom">
+                                            <span t-if="property.qty_bedroom or property.bedroom_count">
                                                 <i class="fa fa-bed" aria-hidden="true" />
-                                                <t t-out="property.qty_bedroom" /> dormitorios
+                                                <t t-out="property.qty_bedroom or property.bedroom_count" />
+                                                dormitorios
                                             </span>
                                             <span t-if="property.bathroom_count">
                                                 <i class="fa fa-bath" aria-hidden="true" />
@@ -728,9 +722,32 @@
                                                 <t t-out="property.area" /> m²
                                             </span>
                                         </div>
+                                    </div>
+                                    <div class="amu-property-end">
+                                        <span
+                                            class="amu-property-stay"
+                                            t-out="'%s %s' % (search_adults + search_children, 'persona' if search_adults + search_children == 1 else 'personas')"
+                                        />
+                                        <span
+                                            t-if="search_date_start and search_date_end"
+                                            class="amu-property-stay"
+                                        >
+                                            <t t-out="search_date_start" />
+                                            –
+                                            <t t-out="search_date_end" />
+                                        </span>
+                                        <span t-else="" class="amu-property-stay">
+                                            Consultá fechas y tarifas
+                                        </span>
+                                        <span
+                                            t-if="property.no_of_guests"
+                                            class="amu-property-capacity"
+                                        >
+                                            Capacidad máxima:
+                                            <t t-out="property.no_of_guests" />
+                                        </span>
                                         <a class="amu-property-link" t-att-href="property.website_url">
-                                            Ver alojamiento
-                                            <i class="fa fa-arrow-right" aria-hidden="true" />
+                                            Ver disponibilidad
                                         </a>
                                     </div>
                                 </article>

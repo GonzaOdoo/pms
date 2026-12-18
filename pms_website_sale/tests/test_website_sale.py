@@ -83,6 +83,13 @@ class TestWebsiteSaleControllers(HttpCase):
         response = self.url_open("/property")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Website Sale Property", response.content)
+        self.assertIn(b"amu-property-end", response.content)
+        self.assertIn(b"Capacidad m\xc3\xa1xima:", response.content)
+        self.assertIn(b"2 personas", response.content)
+        self.assertIn(self.property.website_url.encode(), response.content)
+        self.assertIn(b"Consult\xc3\xa1 fechas y tarifas", response.content)
+        self.assertIn(b"Ver disponibilidad", response.content)
+        self.assertNotIn("Cabañas Bahía Manzano".encode(), response.content)
         self.assertIn(
             f"/web/image/pms.property.image/{image.id}/image_1024".encode(),
             response.content,
