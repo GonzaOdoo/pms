@@ -123,6 +123,20 @@ class TestPropertyBooking(HttpCase):
         )
         self.assertTrue(response.json()["result"]["available"])
 
+    def test_property_page_uses_lowest_reservation_offer_as_starting_rate(self):
+        from ..controllers import website as website_module
+
+        controller = website_module.PmsWebsiteSale()
+        with patch.object(website_module, "request") as mock_request:
+            mock_request.env = self.env
+            values = controller._prepare_property_values(
+                self.property, "", ""
+            )
+
+        self.assertEqual(
+            values["starting_accommodation_price"], self.reservation_type
+        )
+
     def test_check_availability_conflict(self):
         """Property with a confirmed reservation reports unavailable for those dates."""
         stage_confirmed = self.env.ref(

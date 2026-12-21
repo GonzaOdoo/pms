@@ -1,7 +1,7 @@
 <odoo>
     <template id="property_detail_header" name="Property Detail Header">
         <nav class="amu-property-breadcrumb" aria-label="Migas de pan">
-            <a href="/properties">← Volver a los resultados</a>
+            <a href="/property">← Volver a los resultados</a>
             <span aria-hidden="true">·</span>
             <span t-if="property.state_id" t-out="property.state_id.name" />
             <span t-if="property.state_id and property.city" aria-hidden="true">›</span>
@@ -14,7 +14,7 @@
                 <p class="amu-property-heading-meta">
                     <strong aria-label="Calificación: cero">★ 0,0</strong>
                     <span aria-hidden="true">·</span>
-                    <span>0 reseñas de familias</span>
+                    <a href="#rese">0 reseñas de familias</a>
                 </p>
             </div>
             <div class="amu-property-heading-actions">

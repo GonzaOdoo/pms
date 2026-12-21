@@ -774,7 +774,10 @@
         name="Property Booking Form"
     >
         <!-- Book Now button in property details -->
-        <xpath expr="//div[@id='product_details']" position="inside">
+        <xpath
+            expr="//div[@id='product_details']/a[hasclass('amu-detail-contact')]"
+            position="before"
+        >
             <div class="mt-3">
                 <t
                     t-if="is_public_user and ((property.property_type == 'hotel' and hotel_room_options) or (property.property_type != 'hotel' and reservation_types))"

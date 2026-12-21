@@ -464,147 +464,131 @@
 
                     <div class="amu-property-detail-layout">
                         <div class="amu-property-detail-main">
-                            <section class="amu-detail-overview">
-                                <div class="amu-detail-section-heading">
-                                    <div>
-                                        <p class="amu-eyebrow">TU PRÓXIMA ESTADÍA</p>
-                                        <h2>Un lugar para disfrutar</h2>
-                                    </div>
-                                    <span class="amu-capacity-badge" t-if="property.no_of_guests">
-                                        <i class="fa fa-users" aria-hidden="true" />
-                                        Hasta <t t-out="property.no_of_guests" /> huéspedes
-                                    </span>
-                                </div>
-                                <div class="amu-property-facts">
-                                    <div t-if="show_rooms and property.qty_bedroom">
-                                        <i class="fa fa-bed" aria-hidden="true" />
-                                        <strong t-out="property.qty_bedroom" />
-                                        <span>Dormitorios</span>
-                                    </div>
-                                    <div
-                                        t-if="show_rooms and (property.bathroom_count or property.qty_half_bathroom)"
+                            <t
+                                t-set="featured_amenities"
+                                t-value="property.amenity_ids.filtered('is_main_amenity')[:4] or property.amenity_ids[:4]"
+                            />
+                            <t
+                                t-set="other_amenities"
+                                t-value="property.amenity_ids - featured_amenities"
+                            />
+                            <section
+                                t-if="show_amenities and property.amenity_ids"
+                                class="amu-family-highlights"
+                                aria-labelledby="amu-family-highlights-title"
+                            >
+                                <h2 id="amu-family-highlights-title">
+                                    Por qué funciona para tu familia
+                                </h2>
+                                <ul>
+                                    <li
+                                        t-foreach="featured_amenities"
+                                        t-as="amenity"
                                     >
-                                        <i class="fa fa-bath" aria-hidden="true" />
-                                        <strong t-out="property.bathroom_count or property.qty_half_bathroom" />
-                                        <span>Baños</span>
-                                    </div>
-                                    <div t-if="property.area">
-                                        <i class="fa fa-arrows-alt" aria-hidden="true" />
-                                        <strong><t t-out="property.area" /> m²</strong>
-                                        <span>Superficie</span>
-                                    </div>
-                                    <div t-if="property.min_nights">
-                                        <i class="fa fa-moon-o" aria-hidden="true" />
-                                        <strong t-out="property.min_nights" />
-                                        <span>Noches mínimas</span>
-                                    </div>
-                                </div>
-                                <div
-                                    t-if="property.website_description1"
-                                    class="amu-detail-description"
-                                    itemprop="description"
-                                    t-field="property.website_description1"
-                                />
-                                <p t-else="" class="amu-detail-description">
-                                    Descubre todo lo que este alojamiento tiene para ofrecerte.
-                                </p>
-                                <div
-                                    t-if="property.website_description2"
-                                    class="amu-detail-description-secondary"
-                                    t-field="property.website_description2"
-                                />
+                                        <span class="amu-family-highlight-icon">
+                                            <i class="fa fa-check" aria-hidden="true" />
+                                        </span>
+                                        <span t-out="amenity.name" />
+                                    </li>
+                                </ul>
                             </section>
 
                             <section
                                 t-if="show_rooms and property.accommodation_type_ids.filtered('active')"
-                                class="amu-detail-section"
+                                class="amu-detail-section amu-room-selection"
                             >
                                 <div class="amu-detail-section-heading">
                                     <div>
-                                        <p class="amu-eyebrow">OPCIONES PARA TU ESTADÍA</p>
-                                        <h2>Tipos de habitación</h2>
+                                        <h2>Elegí dónde duermen</h2>
                                     </div>
                                 </div>
-                                <div class="amu-accommodation-list">
+                                <div class="amu-room-list">
                                     <article
                                         t-foreach="property.accommodation_type_ids.filtered('active')"
                                         t-as="accommodation_type"
-                                        class="amu-accommodation-card"
+                                        class="amu-room-card"
                                     >
-                                        <div>
-                                            <h3 t-out="accommodation_type.name" />
-                                            <p t-if="accommodation_type.description" t-out="accommodation_type.description" />
-                                        </div>
-                                        <ul>
-                                            <li t-if="accommodation_type.capacity">
-                                                <i class="fa fa-users" aria-hidden="true" />
-                                                <t t-out="accommodation_type.capacity" /> huéspedes
-                                            </li>
-                                            <li t-if="accommodation_type.bedroom_count">
-                                                <i class="fa fa-bed" aria-hidden="true" />
-                                                <t t-out="accommodation_type.bedroom_count" /> dormitorios
-                                            </li>
-                                            <li t-if="accommodation_type.bathroom_count">
-                                                <i class="fa fa-bath" aria-hidden="true" />
-                                                <t t-out="accommodation_type.bathroom_count" /> baños
-                                            </li>
-                                        </ul>
-                                        <div
-                                            t-if="show_amenities and accommodation_type.amenity_ids"
-                                            class="amu-detail-tags"
-                                        >
-                                            <span
-                                                t-foreach="accommodation_type.amenity_ids"
-                                                t-as="amenity"
-                                                t-out="amenity.name"
+                                        <t
+                                            t-set="room_image"
+                                            t-value="property_images[accommodation_type_index % len(property_images)] if property_images else False"
+                                        />
+                                        <div class="amu-room-card-image">
+                                            <img
+                                                t-if="room_image"
+                                                t-att-src="'/web/image/pms.property.image/%s/image_512' % room_image.id"
+                                                t-att-alt="'Foto de %s' % property.name"
+                                                loading="lazy"
                                             />
+                                            <img
+                                                t-elif="property.image_1920"
+                                                t-att-src="website.image_url(property, 'image_512')"
+                                                t-att-alt="'Foto de %s' % property.name"
+                                                loading="lazy"
+                                            />
+                                            <i
+                                                t-else=""
+                                                class="fa fa-bed"
+                                                aria-hidden="true"
+                                            />
+                                        </div>
+                                        <div class="amu-room-card-info">
+                                            <h3 t-out="accommodation_type.name" />
+                                            <p
+                                                t-if="accommodation_type.description"
+                                                t-out="accommodation_type.description"
+                                            />
+                                            <ul>
+                                                <li t-if="accommodation_type.capacity">
+                                                    <i class="fa fa-users" aria-hidden="true" />
+                                                    <t t-out="accommodation_type.capacity" /> huéspedes
+                                                </li>
+                                                <li t-if="accommodation_type.bedroom_count">
+                                                    <i class="fa fa-bed" aria-hidden="true" />
+                                                    <t t-out="accommodation_type.bedroom_count" /> dormitorios
+                                                </li>
+                                                <li t-if="accommodation_type.bathroom_count">
+                                                    <i class="fa fa-bath" aria-hidden="true" />
+                                                    <t t-out="accommodation_type.bathroom_count" /> baños
+                                                </li>
+                                                <li t-if="accommodation_type.area">
+                                                    <i class="fa fa-arrows-alt" aria-hidden="true" />
+                                                    <t t-out="accommodation_type.area" /> m²
+                                                </li>
+                                            </ul>
                                         </div>
                                         <t
                                             t-set="accommodation_price"
                                             t-value="accommodation_type_prices.get(accommodation_type.id)"
                                         />
-                                        <div
-                                            t-if="accommodation_price"
-                                            class="amu-accommodation-price"
-                                        >
-                                            <span class="amu-accommodation-price-label">
-                                                Precio
-                                            </span>
+                                        <div class="amu-room-card-price">
                                             <span
+                                                t-if="accommodation_price"
+                                                class="amu-accommodation-price-label"
+                                            >Tarifa por noche</span>
+                                            <span
+                                                t-if="accommodation_price"
                                                 t-field="accommodation_price.price"
                                                 t-options="{'widget': 'monetary', 'display_currency': accommodation_price.currency_id}"
                                                 class="amu-accommodation-price-amount"
                                             />
+                                            <strong t-else="">Consultar tarifa</strong>
                                         </div>
-                                        <button
-                                            type="button"
-                                            class="amu-accommodation-book"
-                                            disabled="disabled"
-                                            aria-disabled="true"
-                                        >
-                                            Reservar
-                                        </button>
                                     </article>
                                 </div>
                             </section>
 
                             <section
-                                t-if="show_amenities and property.amenity_ids"
-                                class="amu-detail-section"
+                                t-if="show_amenities and other_amenities"
+                                class="amu-detail-section amu-amenities-section"
                             >
                                 <div class="amu-detail-section-heading">
                                     <div>
-                                        <p class="amu-eyebrow">COMODIDAD EN CADA DETALLE</p>
-                                        <h2>Servicios y comodidades</h2>
+                                        <h2>Lo que tiene</h2>
                                     </div>
                                 </div>
-                                <t
-                                    t-set="main_amenities"
-                                    t-value="property.amenity_ids.filtered(lambda amenity: amenity.is_main_amenity) or property.amenity_ids"
-                                />
                                 <div class="amu-detail-amenities">
                                     <div
-                                        t-foreach="main_amenities"
+                                        t-foreach="other_amenities"
                                         t-as="amenity"
                                         class="amu-detail-amenity"
                                     >
@@ -635,13 +619,146 @@
                                     </div>
                                 </div>
                             </section>
+
+                            <section class="amu-detail-section amu-child-policy">
+                                <div class="amu-detail-section-heading">
+                                    <h2>Cuánto pagan los chicos</h2>
+                                </div>
+                                <p>
+                                    Las condiciones y tarifas para menores se confirman al consultar disponibilidad.
+                                </p>
+                            </section>
+
+                            <section
+                                t-if="property.website_description1 or property.website_description2 or property.no_of_guests or (show_rooms and property.qty_bedroom) or (show_rooms and (property.bathroom_count or property.qty_half_bathroom)) or property.area or property.min_nights"
+                                class="amu-detail-section"
+                            >
+                                <div class="amu-detail-section-heading">
+                                    <h2>Sobre el alojamiento</h2>
+                                </div>
+                                <div
+                                    t-if="property.no_of_guests or (show_rooms and (property.qty_bedroom or property.bathroom_count or property.qty_half_bathroom)) or property.area or property.min_nights"
+                                    class="amu-property-facts"
+                                >
+                                    <div t-if="property.no_of_guests">
+                                        <i class="fa fa-users" aria-hidden="true" />
+                                        <strong t-out="property.no_of_guests" />
+                                        <span>Huéspedes</span>
+                                    </div>
+                                    <div t-if="show_rooms and property.qty_bedroom">
+                                        <i class="fa fa-bed" aria-hidden="true" />
+                                        <strong t-out="property.qty_bedroom" />
+                                        <span>Dormitorios</span>
+                                    </div>
+                                    <div
+                                        t-if="show_rooms and (property.bathroom_count or property.qty_half_bathroom)"
+                                    >
+                                        <i class="fa fa-bath" aria-hidden="true" />
+                                        <strong t-out="property.bathroom_count or property.qty_half_bathroom" />
+                                        <span>Baños</span>
+                                    </div>
+                                    <div t-if="property.area">
+                                        <i class="fa fa-arrows-alt" aria-hidden="true" />
+                                        <strong><t t-out="property.area" /> m²</strong>
+                                        <span>Superficie</span>
+                                    </div>
+                                    <div t-if="property.min_nights">
+                                        <i class="fa fa-moon-o" aria-hidden="true" />
+                                        <strong t-out="property.min_nights" />
+                                        <span>Noches mínimas</span>
+                                    </div>
+                                </div>
+                                <div
+                                    t-if="property.website_description1"
+                                    class="amu-detail-description"
+                                    itemprop="description"
+                                    t-field="property.website_description1"
+                                />
+                                <div
+                                    t-if="property.website_description2"
+                                    class="amu-detail-description-secondary"
+                                    t-field="property.website_description2"
+                                />
+                            </section>
+
+                            <section
+                                t-if="property.partner_id"
+                                class="amu-detail-section amu-property-location"
+                            >
+                                <div class="amu-detail-section-heading">
+                                    <h2>Dónde queda</h2>
+                                </div>
+                                <p class="amu-property-address">
+                                    <span t-if="property.street" t-out="property.street" />
+                                    <span t-if="property.city" t-out="property.city" />
+                                    <span t-if="property.state_id" t-out="property.state_id.name" />
+                                </p>
+                                <div
+                                    t-if="property.partner_id.partner_latitude and property.partner_id.partner_longitude"
+                                    class="amu-detail-map"
+                                >
+                                    <iframe
+                                        title="Mapa de la propiedad"
+                                        t-attf-src="https://maps.google.com/maps?q=#{property.partner_id.partner_latitude},#{property.partner_id.partner_longitude}&amp;z=12&amp;output=embed"
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade"
+                                        allowfullscreen=""
+                                    />
+                                </div>
+                                <a
+                                    t-att-href="property.google_map_link()"
+                                    class="amu-property-map-link"
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    Ver ubicación en Google Maps
+                                    <i class="fa fa-external-link" aria-hidden="true" />
+                                </a>
+                            </section>
+
+                            <section id="rese" class="amu-detail-section amu-property-reviews">
+                                <div class="amu-detail-section-heading">
+                                    <h2>Lo que dicen otras familias</h2>
+                                    <span>0 reseñas</span>
+                                </div>
+                                <p>
+                                    Las reseñas verificadas de esta propiedad estarán disponibles próximamente.
+                                </p>
+                            </section>
                         </div>
 
                         <aside class="amu-property-booking-column">
-                            <div class="amu-property-booking-card">
-                                <p class="amu-eyebrow">¿TE GUSTARÍA ALOJARTE AQUÍ?</p>
-                                <h2>Consulta disponibilidad</h2>
-                                <p>Revisa las opciones de reserva para este alojamiento.</p>
+                            <div id="book" class="amu-property-booking-card">
+                                <span class="amu-booking-badge">Tarifas disponibles</span>
+                                <div class="amu-booking-details">
+                                    <div>
+                                        <small>Fechas</small>
+                                        <strong>Elegí fechas al reservar</strong>
+                                    </div>
+                                    <div class="amu-booking-details-guests">
+                                        <small>Huéspedes</small>
+                                        <strong
+                                            t-if="property.no_of_guests"
+                                            t-out="'Hasta %s huéspedes' % property.no_of_guests"
+                                        />
+                                        <strong t-else="">Según tu grupo</strong>
+                                    </div>
+                                </div>
+                                <div class="amu-booking-price-lines">
+                                    <div>
+                                        <span>Desde por noche</span>
+                                        <span
+                                            t-if="starting_accommodation_price"
+                                            t-field="starting_accommodation_price.price"
+                                            t-options="{'widget': 'monetary', 'display_currency': starting_accommodation_price.currency_id}"
+                                        />
+                                        <span t-else="">Consultar</span>
+                                    </div>
+                                </div>
+                                <div class="amu-booking-total">
+                                    <strong>Total final</strong>
+                                    <span>Se calcula con las fechas y los huéspedes</span>
+                                </div>
                                 <div id="product_details">
                                     <span
                                         itemprop="url"
@@ -658,7 +775,7 @@
                                 </div>
                                 <p class="amu-booking-note">
                                     <i class="fa fa-info-circle" aria-hidden="true" />
-                                    La disponibilidad y las tarifas se confirman al reservar.
+                                    Confirmá disponibilidad y precio final antes de reservar.
                                 </p>
                             </div>
                         </aside>

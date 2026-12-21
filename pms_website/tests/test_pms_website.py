@@ -158,6 +158,14 @@ class TestPmsWebsiteController(PmsBaseCase):
                 "has_custom_price": True,
             }
         )
+        lower_priced_type = self.env["pms.accommodation.type"].create(
+            {
+                "name": "Economy Room",
+                "property_id": self.property.id,
+                "price": 100,
+                "has_custom_price": True,
+            }
+        )
         controller = Website()
         with self._mock_request(website_module):
             values = controller._prepare_property_values(
@@ -170,6 +178,7 @@ class TestPmsWebsiteController(PmsBaseCase):
             values["accommodation_type_prices"][accommodation_type.id],
             accommodation_type,
         )
+        self.assertEqual(values["starting_accommodation_price"], lower_priced_type)
         self.assertIn("show_rooms", values)
         self.assertIn("show_amenities", values)
         self.assertIn("show_services", values)

@@ -744,6 +744,24 @@ class PmsWebsiteSale(PmsPropertyWebsite):
         values["hotel_room_options"] = self._get_hotel_room_options(
             pms_property, values["reservation_types"]
         )
+        if pms_property.property_type == "hotel" and values["hotel_room_options"]:
+            room_option = min(
+                values["hotel_room_options"], key=lambda option: option["price"]
+            )
+            values["starting_accommodation_price"] = (
+                room_option["accommodation_type"]
+                if room_option["accommodation_type"].has_custom_price
+                else room_option["offer"]
+            )
+        elif (
+            pms_property.property_type != "hotel"
+            and values["reservation_types"]
+        ):
+            reservation_type = min(
+                values["reservation_types"],
+                key=lambda option: option["offer"].price,
+            )
+            values["starting_accommodation_price"] = reservation_type["offer"]
         values["is_public_user"] = request.env.user._is_public()
         return values
 

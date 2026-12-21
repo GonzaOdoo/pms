@@ -49,6 +49,10 @@
     font-weight: 600;
 }
 
+.amu-property-heading-meta a {
+    color: var(--amu-sea);
+}
+
 .amu-property-heading-actions {
     display: flex;
     flex: 0 0 auto;
@@ -312,5 +316,376 @@
 @media (prefers-reduced-motion: reduce) {
     .amu-detail-gallery img {
         transition: none;
+    }
+}
+
+.amu-property-detail-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+    gap: 44px;
+}
+
+.amu-family-highlights {
+    padding: 26px;
+    border-radius: 20px;
+    background: #e2efe8;
+}
+
+.amu-family-highlights h2 {
+    margin: 0 0 16px;
+    color: #09633c;
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.amu-family-highlights ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.amu-family-highlights li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: #42474d;
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.amu-family-highlight-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border-radius: 12px;
+    background: #fff;
+    color: #09633c;
+    font-size: 18px;
+}
+
+.amu-room-selection {
+    padding-top: 40px;
+}
+
+.amu-room-selection .amu-detail-section-heading h2 {
+    font-size: clamp(24px, 2.8vw, 32px);
+}
+
+.amu-room-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.amu-room-card {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid #d6c6a9;
+    border-radius: 20px;
+    background: #fff;
+}
+
+.amu-room-card-image {
+    display: grid;
+    width: 130px;
+    height: 96px;
+    overflow: hidden;
+    place-items: center;
+    border-radius: 12px;
+    background: #edf1f3;
+    color: var(--amu-sea);
+    font-size: 28px;
+}
+
+.amu-room-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.amu-room-card-info {
+    min-width: 0;
+}
+
+.amu-room-card-info h3 {
+    margin: 0;
+    color: var(--amu-ink);
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.amu-room-card-info p {
+    margin: 4px 0 0;
+    color: #62676b;
+    font-size: 14px;
+}
+
+.amu-room-card-info ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 8px 0 0;
+    padding: 0;
+    color: #62676b;
+    font-size: 13px;
+    list-style: none;
+}
+
+.amu-room-card-info li i {
+    margin-right: 4px;
+    color: var(--amu-sea);
+}
+
+.amu-room-card-price {
+    display: grid;
+    justify-items: end;
+    gap: 3px;
+    min-width: 140px;
+    color: var(--amu-ink);
+    text-align: right;
+}
+
+.amu-room-card-price .amu-accommodation-price-amount,
+.amu-room-card-price strong {
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.amu-room-card-price .amu-accommodation-price-label {
+    font-size: 12px;
+}
+
+.amu-amenities-section .amu-detail-amenities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 20px;
+}
+
+.amu-property-location .amu-detail-section-heading,
+.amu-property-reviews .amu-detail-section-heading {
+    align-items: center;
+}
+
+.amu-property-address,
+.amu-property-reviews > p {
+    margin: 12px 0;
+    color: #62676b;
+}
+
+.amu-detail-map {
+    height: 280px;
+    margin: 16px 0 12px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #e2ded5;
+}
+
+.amu-detail-map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.amu-property-map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--amu-sea);
+    font-size: 15px;
+}
+
+.amu-property-map-link:hover,
+.amu-property-map-link:focus-visible {
+    color: var(--amu-ink);
+}
+
+.amu-property-reviews .amu-detail-section-heading > span {
+    color: #62676b;
+    font-size: 14px;
+}
+
+.amu-property-booking-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border: 1px solid #e4d6be;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(37, 43, 53, 0.1);
+}
+
+.amu-booking-badge {
+    align-self: flex-start;
+    padding: 5px 11px;
+    border-radius: 6px;
+    background: #f5edcf;
+    color: #705815;
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.amu-booking-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 14px;
+    overflow: hidden;
+    border: 1px solid #d6c6a9;
+    border-radius: 14px;
+}
+
+.amu-booking-details > div {
+    display: grid;
+    gap: 3px;
+    min-height: 68px;
+    align-content: center;
+    padding: 10px 14px;
+}
+
+.amu-booking-details > div + div {
+    border-left: 1px solid #d6c6a9;
+}
+
+.amu-booking-details .amu-booking-details-guests {
+    grid-column: 1 / -1;
+    min-height: 60px;
+    border-top: 1px solid #d6c6a9;
+    border-left: 0;
+}
+
+.amu-booking-details small {
+    color: #62676b;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.amu-booking-details strong {
+    color: var(--amu-ink);
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.amu-booking-price-lines {
+    display: grid;
+    gap: 8px;
+    margin-top: 18px;
+    color: var(--amu-ink);
+    font-size: 15px;
+}
+
+.amu-booking-price-lines > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.amu-booking-price-lines > div > :last-child {
+    text-align: right;
+}
+
+.amu-booking-total {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 16px;
+    border-top: 1px solid #e4d6be;
+}
+
+.amu-booking-total strong {
+    color: var(--amu-ink);
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.amu-booking-total span {
+    color: #62676b;
+    font-size: 13px;
+    text-align: right;
+}
+
+.amu-property-booking-card #product_details {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.amu-property-booking-card #product_details .mt-3 {
+    margin-top: 0 !important;
+}
+
+.amu-property-booking-card #product_details .btn {
+    min-height: 58px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #20466f;
+    color: #fff;
+    font-family: "AMU Oswald", sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.amu-property-booking-card #product_details .btn:hover,
+.amu-property-booking-card #product_details .btn:focus-visible {
+    background: #163858;
+}
+
+.amu-property-booking-card #product_details .amu-detail-contact {
+    justify-content: center;
+    padding: 6px;
+    border: 0;
+    color: var(--amu-sea);
+    text-align: center;
+    text-decoration: underline;
+}
+
+.amu-property-booking-card #product_details .amu-detail-contact:hover {
+    background: transparent;
+    color: var(--amu-ink);
+}
+
+.amu-property-booking-card > .amu-booking-note {
+    margin: 14px 0 0 !important;
+    padding-top: 14px;
+    border-top: 0;
+    color: var(--amu-nature);
+    font-size: 14px !important;
+    font-weight: 500;
+    justify-content: center;
+}
+
+@media (max-width: 900px) {
+    .amu-property-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .amu-property-booking-column {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .amu-amenities-section .amu-detail-amenities {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

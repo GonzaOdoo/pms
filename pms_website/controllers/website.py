@@ -233,12 +233,19 @@ class Website(Website):
     def _prepare_property_values(self, pms_property, category, search, **kwargs):
         keep = QueryURL("/properties")
         pms_property = pms_property.sudo()
+        accommodation_type_prices = self._get_accommodation_type_prices(pms_property)
         return {
             "property": pms_property,
             "main_object": pms_property,
             "keep": keep,
-            "accommodation_type_prices": self._get_accommodation_type_prices(
-                pms_property
+            "accommodation_type_prices": accommodation_type_prices,
+            "starting_accommodation_price": (
+                min(
+                    accommodation_type_prices.values(),
+                    key=lambda rate: rate.price,
+                )
+                if accommodation_type_prices
+                else False
             ),
             **self._get_pms_display_flags(),
         }
