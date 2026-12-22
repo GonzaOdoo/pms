@@ -116,7 +116,7 @@ import {_t} from "@web/core/l10n/translation";
                     if (result && result.available) {
                         availStatus.innerHTML =
                             '<span class="text-success">' +
-                            '<i class="fa fa-check-circle"></i> ' +
+                            '<i class="oi" data-icon="check_circle"></i> ' +
                             _t("Disponible") +
                             "</span>";
                     } else {
@@ -126,7 +126,7 @@ import {_t} from "@web/core/l10n/translation";
                                 : _t("No disponible para esas fechas");
                         availStatus.innerHTML =
                             '<span class="text-danger">' +
-                            '<i class="fa fa-times-circle"></i> ' +
+                            '<i class="oi" data-icon="cancel"></i> ' +
                             message +
                             "</span>";
                     }
@@ -422,7 +422,7 @@ import {_t} from "@web/core/l10n/translation";
                     '<div class="col-md-1">' +
                     '<button type="button" class="btn btn-outline-danger btn-sm pms-remove-guest"' +
                     ">" +
-                    '<i class="fa fa-times"></i>' +
+                    '<i class="oi" data-icon="close"></i>' +
                     "</button>" +
                     "</div>";
                 row.querySelector("[data-guest-field='name']").placeholder =

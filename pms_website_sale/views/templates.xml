@@ -98,7 +98,7 @@
                             aria-label="Remove one"
                             title="Remove one"
                         >
-                            <i class="fa fa-minus" />
+                            <i class="oi" data-icon="remove" />
                         </button>
                         <input
                             type="text"
@@ -116,7 +116,7 @@
                             aria-label="Add one"
                             title="Add one"
                         >
-                            <i class="fa fa-plus" />
+                            <i class="oi" data-icon="add" />
                         </button>
                     </div>
                 </div>
@@ -314,7 +314,7 @@
                                 data-occupancy-trigger=""
                             >
                                 <span data-occupancy-summary="" t-out="search_occupancy"/>
-                                <i class="fa fa-angle-down" aria-hidden="true"/>
+                                <i class="oi" data-icon="expand_more" aria-hidden="true"/>
                             </button>
                             <input type="hidden" name="adults" t-att-value="search_adults" data-occupancy-value="adults"/>
                             <input type="hidden" name="children" t-att-value="search_children" data-occupancy-value="children"/>
@@ -391,7 +391,7 @@
                         />
                         <button class="amu-search-submit" type="submit">
                             <span>Actualizar búsqueda</span>
-                            <i class="fa fa-arrow-right" aria-hidden="true" />
+                            <i class="oi" data-icon="arrow_forward" aria-hidden="true" />
                         </button>
                     </form>
 
@@ -580,10 +580,10 @@
                                     <div class="amu-property-results-actions">
                                         <button type="button" class="amu-results-action">
                                             Ordenar: Mejor para familias
-                                            <i class="fa fa-angle-down" aria-hidden="true"/>
+                                            <i class="oi" data-icon="expand_more" aria-hidden="true"/>
                                         </button>
                                         <button type="button" class="amu-results-action">
-                                            <i class="fa fa-map-o" aria-hidden="true"/>
+                                            <i class="oi" data-icon="map" aria-hidden="true"/>
                                             Ver mapa
                                         </button>
                                     </div>
@@ -668,7 +668,7 @@
                                     </a>
                                     <div class="amu-property-info">
                                         <p class="amu-property-location">
-                                            <i class="fa fa-map-marker" aria-hidden="true" />
+                                            <i class="oi" data-icon="location_on" aria-hidden="true" />
                                             <span
                                                 t-out="property.city or property.state_id.name or property.country_id.name or 'Ubicación no especificada'"
                                             />
@@ -704,21 +704,28 @@
                                                 t-foreach="card_amenities"
                                                 t-as="amenity"
                                                 class="amu-property-amenity"
-                                                t-out="amenity.name"
-                                            />
+                                            >
+                                                <i
+                                                    t-if="amenity.icon"
+                                                    class="oi"
+                                                    t-att-data-icon="amenity.icon"
+                                                    aria-hidden="true"
+                                                />
+                                                <t t-out="amenity.name" />
+                                            </span>
                                         </div>
                                         <div class="amu-property-meta">
                                             <span t-if="property.qty_bedroom or property.bedroom_count">
-                                                <i class="fa fa-bed" aria-hidden="true" />
+                                                <i class="oi" data-icon="bed" aria-hidden="true" />
                                                 <t t-out="property.qty_bedroom or property.bedroom_count" />
                                                 dormitorios
                                             </span>
                                             <span t-if="property.bathroom_count">
-                                                <i class="fa fa-bath" aria-hidden="true" />
+                                                <i class="oi" data-icon="bathtub" aria-hidden="true" />
                                                 <t t-out="property.bathroom_count" /> baños
                                             </span>
                                             <span t-if="property.area">
-                                                <i class="fa fa-arrows-alt" aria-hidden="true" />
+                                                <i class="oi" data-icon="square_foot" aria-hidden="true" />
                                                 <t t-out="property.area" /> m²
                                             </span>
                                         </div>
@@ -786,7 +793,7 @@
                         t-attf-href="/web/login?redirect=#{property.website_url}"
                         class="btn btn-primary btn-lg"
                     >
-                        <i class="fa fa-sign-in" />
+                        <i class="oi" data-icon="login" />
                         Inicia sesión para reservar
                     </a>
                 </t>
@@ -799,7 +806,7 @@
                         data-bs-toggle="modal"
                         data-bs-target="#pmsBookingModal"
                     >
-                        <i class="fa fa-calendar" />
+                        <i class="oi" data-icon="calendar_month" />
                         Reservar
                     </button>
                 </t>
@@ -1029,7 +1036,7 @@
                                             t-att-data-max="property.no_of_guests or 0"
                                             t-att-data-property-max="property.no_of_guests or 0"
                                         >
-                                            <i class="fa fa-plus" />
+                                            <i class="oi" data-icon="add" />
                                             Agregar huésped
                                         </button>
                                     </div>

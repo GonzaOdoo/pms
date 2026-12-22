@@ -137,7 +137,7 @@
                                 data-occupancy-trigger=""
                             >
                                 <span data-occupancy-summary="">2 adultos · 0 niños · 1 habitación</span>
-                                <i class="fa fa-angle-down" aria-hidden="true"/>
+                                <i class="oi" data-icon="expand_more" aria-hidden="true"/>
                             </button>
                             <input type="hidden" name="adults" value="2" data-occupancy-value="adults"/>
                             <input type="hidden" name="children" value="0" data-occupancy-value="children"/>

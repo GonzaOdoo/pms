@@ -175,7 +175,7 @@
                 </button>
             </t>
             <div t-else="" class="amu-detail-gallery-empty">
-                <i class="fa fa-picture-o" aria-hidden="true" />
+                <i class="oi" data-icon="photo_library" aria-hidden="true" />
                 <span>Pronto habrá fotos de este alojamiento</span>
             </div>
 
@@ -206,7 +206,7 @@
                         aria-label="Cerrar galería"
                         data-gallery-close=""
                     >
-                        <i class="fa fa-times" aria-hidden="true" />
+                        <i class="oi" data-icon="close" aria-hidden="true" />
                     </button>
                     <button
                         class="amu-gallery-lightbox-nav amu-gallery-lightbox-previous"
@@ -214,7 +214,7 @@
                         aria-label="Foto anterior"
                         data-gallery-previous=""
                     >
-                        <i class="fa fa-chevron-left" aria-hidden="true" />
+                        <i class="oi" data-icon="chevron_left" aria-hidden="true" />
                     </button>
                     <figure>
                         <img class="amu-gallery-lightbox-image" alt="" />
@@ -226,7 +226,7 @@
                         aria-label="Foto siguiente"
                         data-gallery-next=""
                     >
-                        <i class="fa fa-chevron-right" aria-hidden="true" />
+                        <i class="oi" data-icon="chevron_right" aria-hidden="true" />
                     </button>
                 </div>
             </dialog>

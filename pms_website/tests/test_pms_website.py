@@ -584,7 +584,7 @@ class TestPmsWebsiteHttp(HttpCase):
 
     def test_property_page_amenities(self):
         main_amenity = self.env["pms.amenity"].create(
-            {"name": "Wi-Fi", "is_main_amenity": True}
+            {"name": "Wi-Fi", "is_main_amenity": True, "icon": "wifi"}
         )
         self.env["pms.amenity"].create({"name": "Shampoo", "is_main_amenity": False})
         property_rec = self._create_published_property("Amenity Property", "Boston")
@@ -595,6 +595,7 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertIn(b"Wi-Fi", response.content)
         self.assertIn(b"Explore all amenities", response.content)
         self.assertIn(b"propertyAmenitiesModal", response.content)
+        self.assertIn(b'data-icon="wifi"', response.content)
 
     def test_properties_page_public(self):
         self._create_published_property("City Property A", "New York")
@@ -640,7 +641,7 @@ class TestPmsWebsiteHttp(HttpCase):
                 "name": self.service_product.id,
                 "property_id": property_rec.id,
                 "vendor_id": self.vendor.id,
-                "icon": "fa-wifi",
+                "icon": "wifi",
             }
         )
         self.env["pms.room"].create(
@@ -671,12 +672,13 @@ class TestPmsWebsiteHttp(HttpCase):
                 "name": self.service_product.id,
                 "property_id": property_rec.id,
                 "vendor_id": self.vendor.id,
-                "icon": "fa-wifi",
+                "icon": "wifi",
             }
         )
         response = self.url_open(property_rec.website_url)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'<h5 class="mb-3">Services</h5>', response.content)
+        self.assertIn(b'data-icon="wifi"', response.content)
 
     def test_properties_page_filter_by_category(self):
         category = self.env["pms.website.category"].create({"name": "Beach"})
