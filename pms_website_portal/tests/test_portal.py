@@ -395,6 +395,41 @@ class TestProviderPortal(HttpCase):
         room = self.env["pms.room"].search([("name", "=", "Suite")])
         self.assertEqual((room.property_id, room.capacity), (a["prop"], 4))
 
+    def test_room_and_accommodation_type_create_links_preserve_property_filter(self):
+        prop = self.mutual["a"]["prop"]
+
+        rooms = self._get(f"/my/rooms?property_id={prop.id}")
+        self.assertEqual(rooms.status_code, 200)
+        self.assertIn(
+            f'href="/my/rooms/new?property_id={prop.id}"',
+            rooms.text,
+        )
+
+        room_form = self._get(f"/my/rooms/new?property_id={prop.id}")
+        self.assertEqual(room_form.status_code, 200)
+        self.assertIn(f'value="{prop.id}"', room_form.text)
+        self.assertIn("selected", room_form.text)
+
+        room_form_unfiltered = self._get("/my/rooms/new")
+        self.assertEqual(room_form_unfiltered.status_code, 200)
+        self.assertIn("Selecciona una propiedad", room_form_unfiltered.text)
+
+        accommodation_types = self._get(
+            f"/my/accommodation-types?property_id={prop.id}"
+        )
+        self.assertEqual(accommodation_types.status_code, 200)
+        self.assertIn(
+            f'href="/my/accommodation-types/new?property_id={prop.id}"',
+            accommodation_types.text,
+        )
+
+        accommodation_type_form = self._get(
+            f"/my/accommodation-types/new?property_id={prop.id}"
+        )
+        self.assertEqual(accommodation_type_form.status_code, 200)
+        self.assertIn(f'value="{prop.id}"', accommodation_type_form.text)
+        self.assertIn("selected", accommodation_type_form.text)
+
     def test_reservation_actions(self):
         a, b = self.mutual["a"], self.mutual["b"]
         r = self._post(f"/my/reservations/{a['res'].id}/book", {})

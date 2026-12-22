@@ -1239,17 +1239,19 @@ class ProviderPanel(http.Controller):
     def rooms(self, property_id=0, **kw):
         if not _is_provider():
             return request.not_found()
-        domain = []
+        properties = self._provider_properties()
+        domain = [("property_id", "in", properties.ids)]
         property_id = _to_int(property_id)
-        if property_id:
+        prop = properties.filtered(lambda item: item.id == property_id)[:1]
+        if prop:
             domain.append(("property_id", "=", property_id))
         rooms = request.env["pms.room"].search(domain, limit=200)
         return request.render(
             "pms_website_portal.page_rooms",
             self._values(
                 "rooms", "Habitaciones", rooms=rooms,
-                properties=request.env["pms.property"].search([]),
-                filter_property=property_id,
+                properties=properties,
+                filter_property=prop.id if prop else 0,
             ),
         )
 

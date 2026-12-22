@@ -520,7 +520,10 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"amu-homepage", response.content)
         self.assertIn(b"amu-hero-banner", response.content)
-        self.assertIn(b"/pms_website/static/img/logo-dark.png", response.content)
+        self.assertIn(
+            b"/pms_website/static/img/PASE-AR-LOGO_FULL_COLOR.svg",
+            response.content,
+        )
         self.assertIn(b'href="/web/login"', response.content)
         self.assertIn(
             b"Tu pr\xc3\xb3xima estad\xc3\xada es mejor con pase.ar", response.content

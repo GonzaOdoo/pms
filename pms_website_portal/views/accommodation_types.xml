@@ -101,6 +101,9 @@
                         required="required"
                         onchange="if (this.value) { window.location.href = '/my/accommodation-types/new?property_id=' + this.value + '&amp;return_wizard=' + (new URLSearchParams(window.location.search).get('return_wizard') || '0'); }"
                     >
+                        <option value="" t-att-selected="not property">
+                            Selecciona una propiedad
+                        </option>
                         <option
                             t-foreach="properties"
                             t-as="p"
