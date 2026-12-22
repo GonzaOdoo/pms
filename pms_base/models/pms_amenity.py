@@ -41,3 +41,7 @@ class PmsAmenity(models.Model):
     default_code = fields.Char(
         string="Internal Reference", help="Internal unique identifier of the amenity"
     )
+    icon = fields.Char(
+        help="Material Symbols icon name used to display the amenity "
+        "(e.g. 'wifi', 'pool'). Rendered as <i class=\"oi\" data-icon=\"...\"/>",
+    )

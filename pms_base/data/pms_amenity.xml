@@ -3,221 +3,265 @@
         <field name="name">Wi-Fi</field>
         <field name="type_id" ref="pms_amenity_type_1" />
         <field name="default_code">WIFI</field>
+        <field name="icon">wifi</field>
     </record>
     <record id="demo_amenity_tv" model="pms.amenity">
         <field name="name">Televisor inteligente</field>
         <field name="type_id" ref="pms_amenity_type_1" />
         <field name="default_code">TV</field>
+        <field name="icon">tv</field>
     </record>
     <record id="demo_amenity_shampoo" model="pms.amenity">
         <field name="name">Champú</field>
         <field name="type_id" ref="pms_amenity_type_0" />
         <field name="default_code">SHAMP</field>
+        <field name="icon">sanitizer</field>
     </record>
     <record id="demo_amenity_towels" model="pms.amenity">
         <field name="name">Toallas</field>
         <field name="type_id" ref="pms_amenity_type_0" />
         <field name="default_code">TOWEL</field>
+        <field name="icon">dry</field>
     </record>
     <record id="demo_amenity_microwave" model="pms.amenity">
         <field name="name">Microondas</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">MWV</field>
+        <field name="icon">microwave</field>
     </record>
     <record id="demo_amenity_coffee" model="pms.amenity">
         <field name="name">Cafetera</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">COFFEE</field>
+        <field name="icon">coffee_maker</field>
     </record>
 
     <record id="pms_amenity_bed_linens" model="pms.amenity">
         <field name="name">Ropa de cama</field>
         <field name="type_id" ref="pms_amenity_type_0" />
         <field name="default_code">BEDLINEN</field>
+        <field name="icon">bed</field>
     </record>
     <record id="pms_amenity_body_soap" model="pms.amenity">
         <field name="name">Jabón corporal</field>
         <field name="type_id" ref="pms_amenity_type_0" />
         <field name="default_code">SOAP</field>
+        <field name="icon">soap</field>
     </record>
     <record id="pms_amenity_hot_water" model="pms.amenity">
         <field name="name">Agua caliente</field>
         <field name="type_id" ref="pms_amenity_type_12" />
         <field name="default_code">HOTWATER</field>
+        <field name="icon">shower</field>
     </record>
     <record id="pms_amenity_hair_dryer" model="pms.amenity">
         <field name="name">Secador de pelo</field>
         <field name="type_id" ref="pms_amenity_type_12" />
         <field name="default_code">HAIRDRYER</field>
+        <field name="icon">air</field>
     </record>
     <record id="pms_amenity_toilet_paper" model="pms.amenity">
         <field name="name">Papel higiénico</field>
         <field name="type_id" ref="pms_amenity_type_0" />
         <field name="default_code">TOILETPAPER</field>
+        <field name="icon">wc</field>
     </record>
     <record id="pms_amenity_private_bathroom" model="pms.amenity">
         <field name="name">Baño privado</field>
         <field name="type_id" ref="pms_amenity_type_12" />
         <field name="default_code">PRIVATEBATH</field>
+        <field name="icon">bathtub</field>
     </record>
     <record id="pms_amenity_kitchen" model="pms.amenity">
         <field name="name">Cocina</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">KITCHEN</field>
+        <field name="icon">countertops</field>
     </record>
     <record id="pms_amenity_refrigerator" model="pms.amenity">
         <field name="name">Refrigerador</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">FRIDGE</field>
+        <field name="icon">kitchen</field>
     </record>
     <record id="pms_amenity_dishes_silverware" model="pms.amenity">
         <field name="name">Vajilla y cubiertos</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">DISHES</field>
+        <field name="icon">restaurant</field>
     </record>
     <record id="pms_amenity_cooking_basics" model="pms.amenity">
         <field name="name">Elementos básicos para cocinar</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">COOKBASIC</field>
+        <field name="icon">soup_kitchen</field>
     </record>
     <record id="pms_amenity_oven" model="pms.amenity">
         <field name="name">Horno</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">OVEN</field>
+        <field name="icon">oven</field>
     </record>
     <record id="pms_amenity_stove" model="pms.amenity">
         <field name="name">Cocina con horno</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">STOVE</field>
+        <field name="icon">cooking</field>
     </record>
     <record id="pms_amenity_kettle" model="pms.amenity">
         <field name="name">Pava eléctrica</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">KETTLE</field>
+        <field name="icon">emoji_food_beverage</field>
     </record>
     <record id="pms_amenity_dishwasher" model="pms.amenity">
         <field name="name">Lavavajillas</field>
         <field name="type_id" ref="pms_amenity_type_2" />
         <field name="default_code">DISHWASHER</field>
+        <field name="icon">dishwasher_gen</field>
     </record>
     <record id="pms_amenity_washer" model="pms.amenity">
         <field name="name">Lavarropas</field>
         <field name="type_id" ref="pms_amenity_type_3" />
         <field name="default_code">WASHER</field>
+        <field name="icon">local_laundry_service</field>
     </record>
     <record id="pms_amenity_dryer" model="pms.amenity">
         <field name="name">Secadora</field>
         <field name="type_id" ref="pms_amenity_type_3" />
         <field name="default_code">DRYER</field>
+        <field name="icon">dry_cleaning</field>
     </record>
     <record id="pms_amenity_iron" model="pms.amenity">
         <field name="name">Plancha</field>
         <field name="type_id" ref="pms_amenity_type_3" />
         <field name="default_code">IRON</field>
+        <field name="icon">iron</field>
     </record>
     <record id="pms_amenity_free_parking" model="pms.amenity">
         <field name="name">Estacionamiento gratuito en el alojamiento</field>
         <field name="type_id" ref="pms_amenity_type_4" />
         <field name="default_code">PARKFREE</field>
+        <field name="icon">local_parking</field>
     </record>
     <record id="pms_amenity_pets_allowed" model="pms.amenity">
         <field name="name">Se permiten mascotas</field>
         <field name="type_id" ref="pms_amenity_type_5" />
         <field name="default_code">PETS</field>
+        <field name="icon">pets</field>
     </record>
     <record id="pms_amenity_air_conditioning" model="pms.amenity">
         <field name="name">Aire acondicionado</field>
         <field name="type_id" ref="pms_amenity_type_6" />
         <field name="default_code">AC</field>
+        <field name="icon">ac_unit</field>
     </record>
     <record id="pms_amenity_heating" model="pms.amenity">
         <field name="name">Calefacción</field>
         <field name="type_id" ref="pms_amenity_type_6" />
         <field name="default_code">HEATING</field>
+        <field name="icon">mode_heat</field>
     </record>
     <record id="pms_amenity_fan" model="pms.amenity">
         <field name="name">Ventilador de techo</field>
         <field name="type_id" ref="pms_amenity_type_6" />
         <field name="default_code">FAN</field>
+        <field name="icon">mode_fan</field>
     </record>
     <record id="pms_amenity_pool" model="pms.amenity">
         <field name="name">Piscina</field>
         <field name="type_id" ref="pms_amenity_type_7" />
         <field name="default_code">POOL</field>
+        <field name="icon">pool</field>
     </record>
     <record id="pms_amenity_hot_tub" model="pms.amenity">
         <field name="name">Jacuzzi</field>
         <field name="type_id" ref="pms_amenity_type_7" />
         <field name="default_code">HOTTUB</field>
+        <field name="icon">hot_tub</field>
     </record>
     <record id="pms_amenity_gym" model="pms.amenity">
         <field name="name">Gimnasio</field>
         <field name="type_id" ref="pms_amenity_type_7" />
         <field name="default_code">GYM</field>
+        <field name="icon">fitness_center</field>
     </record>
     <record id="pms_amenity_balcony" model="pms.amenity">
         <field name="name">Balcón</field>
         <field name="type_id" ref="pms_amenity_type_8" />
         <field name="default_code">BALCONY</field>
+        <field name="icon">balcony</field>
     </record>
     <record id="pms_amenity_patio" model="pms.amenity">
         <field name="name">Patio</field>
         <field name="type_id" ref="pms_amenity_type_8" />
         <field name="default_code">PATIO</field>
+        <field name="icon">deck</field>
     </record>
     <record id="pms_amenity_garden" model="pms.amenity">
         <field name="name">Jardín</field>
         <field name="type_id" ref="pms_amenity_type_8" />
         <field name="default_code">GARDEN</field>
+        <field name="icon">yard</field>
     </record>
     <record id="pms_amenity_bbq_grill" model="pms.amenity">
         <field name="name">Parrilla</field>
         <field name="type_id" ref="pms_amenity_type_8" />
         <field name="default_code">BBQ</field>
+        <field name="icon">outdoor_grill</field>
     </record>
     <record id="pms_amenity_crib" model="pms.amenity">
         <field name="name">Cuna</field>
         <field name="type_id" ref="pms_amenity_type_9" />
         <field name="default_code">CRIB</field>
+        <field name="icon">crib</field>
     </record>
     <record id="pms_amenity_high_chair" model="pms.amenity">
         <field name="name">Silla alta para bebés</field>
         <field name="type_id" ref="pms_amenity_type_9" />
         <field name="default_code">HIGHCHAIR</field>
+        <field name="icon">child_care</field>
     </record>
     <record id="pms_amenity_smoke_alarm" model="pms.amenity">
         <field name="name">Detector de humo</field>
         <field name="type_id" ref="pms_amenity_type_10" />
         <field name="default_code">SMOKEALARM</field>
+        <field name="icon">detector_smoke</field>
     </record>
     <record id="pms_amenity_co_alarm" model="pms.amenity">
         <field name="name">Detector de monóxido de carbono</field>
         <field name="type_id" ref="pms_amenity_type_10" />
         <field name="default_code">COALARM</field>
+        <field name="icon">detector_co</field>
     </record>
     <record id="pms_amenity_fire_extinguisher" model="pms.amenity">
         <field name="name">Extintor de incendios</field>
         <field name="type_id" ref="pms_amenity_type_10" />
         <field name="default_code">FIREEXT</field>
+        <field name="icon">fire_extinguisher</field>
     </record>
     <record id="pms_amenity_first_aid_kit" model="pms.amenity">
         <field name="name">Botiquín de primeros auxilios</field>
         <field name="type_id" ref="pms_amenity_type_10" />
         <field name="default_code">FIRSTAID</field>
+        <field name="icon">medical_services</field>
     </record>
     <record id="pms_amenity_elevator" model="pms.amenity">
         <field name="name">Ascensor</field>
         <field name="type_id" ref="pms_amenity_type_11" />
         <field name="default_code">ELEVATOR</field>
+        <field name="icon">elevator</field>
     </record>
     <record id="pms_amenity_step_free_access" model="pms.amenity">
         <field name="name">Acceso sin escalones</field>
         <field name="type_id" ref="pms_amenity_type_11" />
         <field name="default_code">STEPFREE</field>
+        <field name="icon">accessible</field>
     </record>
     <record id="pms_amenity_dedicated_workspace" model="pms.amenity">
         <field name="name">Espacio de trabajo dedicado</field>
         <field name="type_id" ref="pms_amenity_type_1" />
         <field name="default_code">WORKSPACE</field>
+        <field name="icon">desk</field>
     </record>
 </odoo>

@@ -17,6 +17,7 @@
                         </group>
                         <group id="main-right">
                             <field name="default_code" />
+                            <field name="icon" />
                         </group>
                     </group>
                     <notebook>
@@ -51,6 +52,7 @@
                 <field name="default_code" />
                 <field name="name" />
                 <field name="type_id" />
+                <field name="icon" optional="show" />
             </list>
         </field>
     </record>
