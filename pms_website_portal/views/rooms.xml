@@ -14,6 +14,12 @@
                     <option value="0">Todas las propiedades</option>
                     <option t-foreach="properties" t-as="p" t-att-value="p.id" t-att-selected="p.id == filter_property" t-out="p.name"/>
                 </select>
+                <a
+                    t-if="filter_property"
+                    t-attf-href="/my/rooms/new?property_id=#{filter_property}"
+                    class="ts-btn"
+                >Nueva habitación</a>
+                <a t-else="" href="/my/rooms/new" class="ts-btn">Nueva habitación</a>
             </form>
             <section class="ts-card">
                 <p t-if="not rooms" class="ts-empty">No hay habitaciones para mostrar.</p>

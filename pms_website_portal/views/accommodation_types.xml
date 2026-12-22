@@ -22,6 +22,14 @@
                         t-out="p.name"
                     />
                 </select>
+                <a
+                    t-if="filter_property"
+                    t-attf-href="/my/accommodation-types/new?property_id=#{filter_property}"
+                    class="ts-btn"
+                >Nuevo tipo de alojamiento</a>
+                <a t-else="" href="/my/accommodation-types/new" class="ts-btn">
+                    Nuevo tipo de alojamiento
+                </a>
             </form>
             <section class="ts-card">
                 <p t-if="not accommodation_types" class="ts-empty">

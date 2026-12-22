@@ -11,6 +11,8 @@
                         <img
                             src="/pms_website/static/img/PASE-AR-LOGO_FULL_COLOR.svg"
                             alt="Pase AR"
+                            width="220"
+                            height="55"
                         />
                     </a>
                     <nav id="top_menu" class="amu-header-nav" aria-label="Principal">

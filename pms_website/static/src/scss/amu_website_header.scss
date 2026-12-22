@@ -37,9 +37,11 @@
 
 .amu-header-logo img {
     display: block;
-    width: auto;
+    width: 220px;
+    height: 55px;
     max-width: 220px;
-    max-height: 32px;
+    max-height: 55px;
+    object-fit: contain;
     border-radius: 0;
 }
 
@@ -199,8 +201,10 @@
     }
 
     .amu-header-logo img {
+        width: 200px;
         max-width: 200px;
-        max-height: 30px;
+        height: 50px;
+        max-height: 50px;
     }
 
     .amu-header-nav {
@@ -222,7 +226,10 @@
     }
 
     .amu-header-logo img {
+        width: 175px;
         max-width: 175px;
+        height: 44px;
+        max-height: 44px;
     }
 
     .amu-header-social a {
