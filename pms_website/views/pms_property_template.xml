@@ -82,7 +82,7 @@
                                 </a>
                             </h4>
                             <h5 class="mt-2 text-muted" t-if="property.parent_id">
-                                <i class="oi me-1" data-icon="apartment" />
+                                <i class="oi me-1" data-icon="business" />
                                 <span
                                     itemprop="parent_name"
                                     t-field="property.parent_id"
@@ -524,7 +524,7 @@
                                         <div class="amu-room-card-image">
                                             <img
                                                 t-if="room_image"
-                                                t-att-src="'/web/image/pms.property.image/%s/image_512' % room_image.id"
+                                                t-att-src="'/web/image/pms.property.image/%s/image_1920/512x0' % room_image.id"
                                                 t-att-alt="'Foto de %s' % property.name"
                                                 loading="lazy"
                                             />
@@ -560,7 +560,7 @@
                                                     <t t-out="accommodation_type.bathroom_count" /> baños
                                                 </li>
                                                 <li t-if="accommodation_type.area">
-                                                    <i class="oi" data-icon="square_foot" aria-hidden="true" />
+                                                    <i class="oi" data-icon="open_with" aria-hidden="true" />
                                                     <t t-out="accommodation_type.area" /> m²
                                                 </li>
                                             </ul>
@@ -675,12 +675,12 @@
                                         <span>Baños</span>
                                     </div>
                                     <div t-if="property.area">
-                                        <i class="oi" data-icon="square_foot" aria-hidden="true" />
+                                        <i class="oi" data-icon="open_with" aria-hidden="true" />
                                         <strong><t t-out="property.area" /> m²</strong>
                                         <span>Superficie</span>
                                     </div>
                                     <div t-if="property.min_nights">
-                                        <i class="oi" data-icon="bedtime" aria-hidden="true" />
+                                        <i class="oi" data-icon="dark_mode" aria-hidden="true" />
                                         <strong t-out="property.min_nights" />
                                         <span>Noches mínimas</span>
                                     </div>

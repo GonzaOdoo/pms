@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="booking_steps" name="Booking steps">
+        <!-- booking_step: 2 while entering details or paying, 3 once finished -->
+        <ol class="amu-steps">
+            <li class="is-done"><b>✓</b>Elegiste</li>
+            <li
+                t-att-class="'is-done' if booking_step == 3 else 'is-current'"
+                t-att-aria-current="'step' if booking_step == 2 else None"
+            >
+                <b t-out="'✓' if booking_step == 3 else '2'" />Tus datos y pago
+            </li>
+            <li
+                t-att-class="'is-current' if booking_step == 3 else None"
+                t-att-aria-current="'step' if booking_step == 3 else None"
+            ><b>3</b>Listo</li>
+        </ol>
+    </template>
+
+    <template id="booking_property_image" name="Booking property image">
+        <img
+            t-if="property.image_ids"
+            t-attf-src="/web/image/pms.property.image/#{property.image_ids[0].id}/image_1920/1024x0"
+            t-att-alt="'Foto de %s' % property.name"
+        />
+        <img
+            t-elif="property.image_1920"
+            t-att-src="website.image_url(property, 'image_1024')"
+            t-att-alt="'Foto de %s' % property.name"
+        />
+    </template>
+
+    <template id="booking_field" name="Booking field">
+        <label
+            t-attf-class="amu-field #{'is-invalid' if errors.get(name) else ''} #{field_class or ''}"
+        >
+            <small t-out="label" />
+            <input
+                t-att-type="type or 'text'"
+                t-att-name="name"
+                t-att-value="form.get(name, '')"
+                t-att-placeholder="placeholder"
+                t-att-autocomplete="autocomplete or 'off'"
+                t-att-inputmode="inputmode"
+                t-att-min="'0' if type == 'number' else None"
+                t-att-max="'17' if type == 'number' else None"
+                t-att-required="None if optional else 'required'"
+                t-att-aria-invalid="'true' if errors.get(name) else None"
+            />
+            <span t-if="errors.get(name)" class="amu-field-error" t-out="errors[name]" />
+        </label>
+    </template>
+
+    <template id="booking_details" name="Booking details">
+        <t t-call="website.layout" additional_title.translate="Confirmá tu reserva">
+            <main id="wrap" class="amu-booking-page">
+                <div class="amu-booking-container">
+                    <nav class="amu-property-breadcrumb" aria-label="Migas de pan">
+                        <a t-att-href="property_url">← Volver al alojamiento</a>
+                    </nav>
+                    <h1>Confirmá tu reserva</h1>
+                    <t t-call="pms_website_sale.booking_steps"
+                        booking_step="2"
+                    />
+
+                    <div class="amu-booking-columns">
+                        <form
+                            id="pmsBookingDetails"
+                            method="post"
+                            t-attf-action="/property/#{property.id}/reserve"
+                        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                t-att-value="request.csrf_token()"
+                            />
+                            <input
+                                t-foreach="selection.items()"
+                                t-as="item"
+                                type="hidden"
+                                t-att-name="item[0]"
+                                t-att-value="item[1]"
+                            />
+                            <p
+                                t-if="errors or booking_error"
+                                class="amu-booking-alert"
+                                role="alert"
+                                t-out="booking_error or 'Revisá los campos marcados para continuar.'"
+                            />
+
+                            <section class="amu-card">
+                                <h2>Quién reserva</h2>
+                                <div class="amu-field-grid">
+                                    <t t-call="pms_website_sale.booking_field"
+                                        name="'first_name'"
+                                        label="'Nombre'"
+                                        placeholder="'Como figura en el DNI'"
+                                        autocomplete="'given-name'"
+                                    />
+                                    <t t-call="pms_website_sale.booking_field"
+                                        name="'last_name'"
+                                        label="'Apellido'"
+                                        autocomplete="'family-name'"
+                                    />
+                                    <t t-call="pms_website_sale.booking_field"
+                                        name="'document'"
+                                        label="'DNI'"
+                                        inputmode="'numeric'"
+                                    />
+                                    <div t-if="mutual" class="amu-field is-readonly">
+                                        <small>Mutual</small>
+                                        <span t-out="mutual.name" />
+                                    </div>
+                                    <t t-call="pms_website_sale.booking_field"
+                                        name="'email'"
+                                        label="'Email'"
+                                        type="'email'"
+                                        autocomplete="'email'"
+                                    />
+                                    <t t-call="pms_website_sale.booking_field"
+                                        name="'phone'"
+                                        label="'WhatsApp'"
+                                        type="'tel'"
+                                        placeholder="'11 1234 5678'"
+                                        autocomplete="'tel'"
+                                    />
+                                </div>
+                            </section>
+
+                            <section class="amu-card">
+                                <h2>Quiénes viajan</h2>
+                                <t t-foreach="rooms" t-as="room">
+                                    <h3 t-if="len(rooms) &gt; 1">
+                                        Habitación <t t-out="room_index + 1" /> · <t
+                                            t-out="room['name']"
+                                        />
+                                    </h3>
+                                    <div class="amu-field-grid">
+                                        <t t-foreach="room['slots']" t-as="slot">
+                                            <div
+                                                t-if="slot['is_holder']"
+                                                class="amu-field is-readonly"
+                                            >
+                                                <small t-out="slot['label']" />
+                                                <span>Quien reserva</span>
+                                            </div>
+                                            <div
+                                                t-elif="slot['is_child']"
+                                                class="amu-field-child"
+                                            >
+                                                <t t-call="pms_website_sale.booking_field"
+                                                    name="slot['key']"
+                                                    label="slot['label']"
+                                                    placeholder="'Nombre'"
+                                                />
+                                                <t t-call="pms_website_sale.booking_field"
+                                                    name="slot['key'] + '_age'"
+                                                    label="'Edad'"
+                                                    type="'number'"
+                                                />
+                                            </div>
+                                            <t t-else="" t-call="pms_website_sale.booking_field"
+                                                name="slot['key']"
+                                                label="slot['label']"
+                                                placeholder="'Nombre y apellido'"
+                                            />
+                                        </t>
+                                    </div>
+                                </t>
+                                <div class="amu-field-grid">
+                                    <t t-call="pms_website_sale.booking_field"
+                                        name="'special_requests'"
+                                        label="'Pedidos especiales'"
+                                        placeholder="'Cuna, llegada tarde, dieta…'"
+                                        optional="True"
+                                        field_class="'is-wide'"
+                                    />
+                                </div>
+                            </section>
+
+                            <label class="amu-check">
+                                <input
+                                    type="checkbox"
+                                    name="terms"
+                                    value="1"
+                                    required="required"
+                                    t-att-checked="'checked' if form.get('terms') else None"
+                                />
+                                <span>Acepto la política de cancelación y los términos de pase.ar</span>
+                            </label>
+                            <span
+                                t-if="errors.get('terms')"
+                                class="amu-field-error"
+                                t-out="errors['terms']"
+                            />
+                            <button type="submit" class="amu-btn amu-btn-lg">
+                                Continuar al pago · <span t-out="booking_quote['total']" />
+                            </button>
+                            <p class="amu-booking-hint">
+                                En el próximo paso elegís cómo pagar.
+                            </p>
+                        </form>
+
+                        <aside class="amu-booking-summary">
+                            <div class="amu-booking-summary-image">
+                                <t t-call="pms_website_sale.booking_property_image" />
+                            </div>
+                            <div class="amu-booking-summary-body">
+                                <h2 t-out="property.name" />
+                                <p>
+                                    <t t-out="date_label" /> · <t t-out="guests_label" />
+                                </p>
+                                <div class="amu-booking-price-lines">
+                                    <div t-foreach="booking_quote['lines']" t-as="line">
+                                        <span t-out="line['label']" />
+                                        <span t-out="line['amount']" />
+                                    </div>
+                                </div>
+                                <div class="amu-booking-sum">
+                                    <strong>Total final</strong>
+                                    <strong t-out="booking_quote['total']" />
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </main>
+        </t>
+    </template>
+
+    <!-- Payment stays Odoo's own page, dressed as the second half of step 2 -->
+    <template
+        id="booking_payment"
+        inherit_id="website_sale.payment"
+        name="Booking payment"
+    >
+        <xpath expr="//t[@t-call='website_sale.checkout_layout']" position="before">
+            <t
+                t-set="booking_property"
+                t-value="website_sale_order.order_line.pms_reservation_id.property_id[:1]"
+            />
+        </xpath>
+        <xpath
+            expr="//t[@t-call='website_sale.checkout_layout']"
+            position="attributes"
+        >
+            <attribute name="show_wizard_checkout">not booking_property</attribute>
+        </xpath>
+        <xpath
+            expr="//div[@id='oe_structure_website_sale_payment_1']"
+            position="before"
+        >
+            <div t-if="booking_property" class="amu-checkout-head">
+                <nav class="amu-property-breadcrumb" aria-label="Migas de pan">
+                    <a t-att-href="booking_property.website_url">← Volver al alojamiento</a>
+                </nav>
+                <h1>Cómo pagás</h1>
+                <t t-call="pms_website_sale.booking_steps"
+                    booking_step="2"
+                />
+            </div>
+        </xpath>
+    </template>
+
+    <template id="booking_confirmation" name="Booking confirmation">
+        <t t-call="website.layout" additional_title.translate="Tu reserva">
+            <main id="wrap" class="amu-booking-page">
+                <div class="amu-voucher-container">
+                    <t t-call="pms_website_sale.booking_steps"
+                        booking_step="2 if booking_status == 'failed' else 3"
+                    />
+                    <article class="amu-voucher">
+                        <div class="amu-voucher-image">
+                            <t t-call="pms_website_sale.booking_property_image"
+                                property="bookings[0]['property']"
+                            />
+                        </div>
+                        <div class="amu-voucher-body">
+                            <t t-if="booking_status == 'confirmed'">
+                                <p class="amu-voucher-status">Reserva confirmada</p>
+                                <h1>¡Listo! Ya tenés dónde quedarte</h1>
+                                <p>Guardá tu código de reserva. Ahora, a pasear.</p>
+                            </t>
+                            <t t-elif="booking_status == 'pending'">
+                                <p class="amu-voucher-status is-pending">Pago pendiente</p>
+                                <h1>Recibimos tu reserva</h1>
+                                <p>La confirmamos cuando se acredite el pago.</p>
+                            </t>
+                            <t t-else="">
+                                <p class="amu-voucher-status is-failed">Pago no realizado</p>
+                                <h1>Todavía falta el pago</h1>
+                                <p>No pudimos procesarlo, así que la reserva no está confirmada.</p>
+                            </t>
+                            <t t-call="website_sale.payment_confirmation_status" />
+                            <dl t-foreach="bookings" t-as="booking">
+                                <div>
+                                    <dt>Código</dt>
+                                    <dd t-out="booking['codes']" />
+                                </div>
+                                <div>
+                                    <dt>Alojamiento</dt>
+                                    <dd t-out="booking['property'].name" />
+                                </div>
+                                <div t-if="booking['rooms']">
+                                    <dt>Habitaciones</dt>
+                                    <dd t-out="booking['rooms']" />
+                                </div>
+                                <div>
+                                    <dt>Fechas</dt>
+                                    <dd t-out="booking['date_label']" />
+                                </div>
+                                <div>
+                                    <dt>Huéspedes</dt>
+                                    <dd t-out="booking['guests_label']" />
+                                </div>
+                                <div t-if="booking_last">
+                                    <dt t-out="'Total' if booking_status != 'confirmed' else 'Total pagado'" />
+                                    <dd
+                                        t-out="order.amount_total"
+                                        t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"
+                                    />
+                                </div>
+                            </dl>
+                            <div class="amu-voucher-actions">
+                                <a
+                                    t-if="booking_status == 'failed'"
+                                    class="amu-btn"
+                                    href="/shop/payment"
+                                >Volver a intentar</a>
+                                <a t-else="" class="amu-btn" href="/">Volver al inicio</a>
+                                <a
+                                    class="amu-btn amu-btn-outline"
+                                    t-att-href="bookings[0]['property'].website_url"
+                                >Ver el alojamiento</a>
+                                <a
+                                    t-if="booking_status != 'failed'"
+                                    class="amu-btn amu-btn-outline"
+                                    href="/shop/print"
+                                    target="_blank"
+                                >Descargar comprobante</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </main>
+        </t>
+    </template>
+</odoo>

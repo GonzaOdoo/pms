@@ -175,7 +175,7 @@
                 </button>
             </t>
             <div t-else="" class="amu-detail-gallery-empty">
-                <i class="oi" data-icon="photo_library" aria-hidden="true" />
+                <i class="oi" data-icon="image" aria-hidden="true" />
                 <span>Pronto habrá fotos de este alojamiento</span>
             </div>
 

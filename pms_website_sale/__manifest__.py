@@ -19,6 +19,7 @@
         "security/ir.access.csv",
         "security/pms_website_sale.xml",
         "views/templates.xml",
+        "views/booking_templates.xml",
     ],
     "assets": {
         "web.assets_frontend": [
@@ -26,6 +27,7 @@
             "pms_website_sale/static/src/js/pms_property_booking.js",
             "pms_website_sale/static/src/js/property_location_search.js",
             "pms_website_sale/static/src/scss/property_filters.scss",
+            "pms_website_sale/static/src/scss/booking.scss",
         ],
         "web.assets_tests": [
             "pms_website_sale/static/tests/tours/pms_website_sale_tour.test.js",

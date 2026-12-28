@@ -14,7 +14,16 @@
     border-bottom: 1px solid transparent;
     background: rgba(251, 246, 236, 0.94);
     box-shadow: none;
+}
+
+// On a pseudo-element: set on the header itself, the filter would become the
+// containing block of the fixed drawer and push it outside the page.
+#wrapwrap > #top.amu-site-header::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
     backdrop-filter: blur(8px);
+    content: "";
 }
 
 .amu-header-wrap {

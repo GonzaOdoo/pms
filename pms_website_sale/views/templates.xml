@@ -725,7 +725,7 @@
                                                 <t t-out="property.bathroom_count" /> baños
                                             </span>
                                             <span t-if="property.area">
-                                                <i class="oi" data-icon="square_foot" aria-hidden="true" />
+                                                <i class="oi" data-icon="open_with" aria-hidden="true" />
                                                 <t t-out="property.area" /> m²
                                             </span>
                                         </div>
@@ -780,286 +780,176 @@
         inherit_id="pms_website.property_detail"
         name="Property Booking Form"
     >
-        <!-- Book Now button in property details -->
+        <!-- Room cards: quantity selector -->
         <xpath
-            expr="//div[@id='product_details']/a[hasclass('amu-detail-contact')]"
-            position="before"
+            expr="//section[hasclass('amu-room-selection')]"
+            position="attributes"
         >
-            <div class="mt-3">
-                <t
-                    t-if="is_public_user and ((property.property_type == 'hotel' and hotel_room_options) or (property.property_type != 'hotel' and reservation_types))"
+            <attribute
+                name="t-if"
+            >(show_rooms or hotel_room_by_type) and property.accommodation_type_ids.filtered('active')</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('amu-room-card-price')]" position="inside">
+            <t
+                t-set="room_option"
+                t-value="hotel_room_by_type.get(accommodation_type.id)"
+            />
+            <t t-if="room_option">
+                <span
+                    t-if="room_option['is_fallback']"
+                    class="amu-accommodation-price-label"
+                >Aplica tarifa general</span>
+                <div
+                    class="amu-stepper"
+                    role="group"
+                    t-att-aria-label="'Habitaciones: %s' % accommodation_type.name"
+                    data-hotel-type-row=""
+                    data-stepper=""
+                    data-min="0"
+                    t-att-data-max="room_option['room_count']"
+                    t-att-data-type-id="accommodation_type.id"
+                    t-att-data-max-guests="room_option['max_guests'] or 0"
                 >
-                    <a
-                        t-attf-href="/web/login?redirect=#{property.website_url}"
-                        class="btn btn-primary btn-lg"
-                    >
-                        <i class="oi" data-icon="login" />
-                        Inicia sesión para reservar
-                    </a>
-                </t>
-                <t
-                    t-elif="(property.property_type == 'hotel' and hotel_room_options) or (property.property_type != 'hotel' and reservation_types)"
-                >
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-lg"
-                        data-bs-toggle="modal"
-                        data-bs-target="#pmsBookingModal"
-                    >
-                        <i class="oi" data-icon="calendar_month" />
-                        Reservar
-                    </button>
-                </t>
-            </div>
+                    <button type="button" data-step="-1" aria-label="Quitar habitación">−</button>
+                    <output data-hotel-room-quantity="">0</output>
+                    <button type="button" data-step="1" aria-label="Agregar habitación">+</button>
+                </div>
+            </t>
+            <span
+                t-elif="property.property_type == 'hotel'"
+                class="amu-accommodation-price-label"
+            >No disponible online</span>
         </xpath>
 
-        <!-- Booking modal -->
+        <!-- Booking card: dates, guests and live total -->
         <xpath
-            expr="//div[hasclass('modal','fade','right') and @id='exampleModalPreview']"
+            expr="//div[@id='book']/div[hasclass('amu-booking-details')]"
+            position="attributes"
+        >
+            <attribute name="t-if">not can_book</attribute>
+        </xpath>
+        <xpath
+            expr="//div[@id='book']/div[hasclass('amu-booking-price-lines')]"
+            position="attributes"
+        >
+            <attribute name="t-if">not can_book</attribute>
+        </xpath>
+        <xpath
+            expr="//div[@id='book']/div[hasclass('amu-booking-total')]"
+            position="attributes"
+        >
+            <attribute name="t-if">not can_book</attribute>
+        </xpath>
+        <xpath
+            expr="//div[@id='book']/p[hasclass('amu-booking-note')]"
+            position="attributes"
+        >
+            <attribute name="t-if">not can_book</attribute>
+        </xpath>
+        <xpath
+            expr="//div[@id='book']/div[hasclass('amu-booking-details')]"
             position="before"
         >
-            <t
-                t-if="not is_public_user and ((property.property_type == 'hotel' and hotel_room_options) or (property.property_type != 'hotel' and reservation_types))"
+            <div
+                t-if="can_book"
+                id="pmsBooking"
+                class="amu-booking-panel"
+                t-att-data-property-id="property.id"
+                t-att-data-booking-flow="'hotel' if property.property_type == 'hotel' else 'property'"
+                t-att-data-max-guests="property.no_of_guests or 0"
             >
-                <div
-                    class="modal fade"
-                    id="pmsBookingModal"
-                    tabindex="-1"
-                    aria-labelledby="pmsBookingModalLabel"
-                    aria-hidden="true"
-                    t-att-data-property-id="property.id"
-                    t-att-data-booking-flow="'hotel' if property.property_type == 'hotel' else 'property'"
-                >
-                    <div class="modal-dialog modal-lg amu-booking-modal">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="pmsBookingModalLabel">
-                                    Reservar <span t-field="property.name" />
-                                </h5>
-                                <button
-                                    type="button"
-                                    class="btn-close"
-                                    data-bs-dismiss="modal"
-                                    aria-label="Close"
-                                />
+                <div class="amu-booking-fields">
+                    <button type="button" class="amu-booking-date" data-calendar="start">
+                        <small>Llegada</small>
+                        <span data-date-label="start">Elegí fecha</span>
+                    </button>
+                    <button type="button" class="amu-booking-date" data-calendar="end">
+                        <small>Salida</small>
+                        <span data-date-label="end">Elegí fecha</span>
+                    </button>
+                    <div class="amu-booking-guests">
+                        <small>Huéspedes</small>
+                        <div class="amu-booking-guest-row">
+                            <span>Adultos</span>
+                            <div
+                                class="amu-stepper"
+                                role="group"
+                                aria-label="Adultos"
+                                data-stepper=""
+                                data-min="1"
+                                data-max="50"
+                            >
+                                <button type="button" data-step="-1" aria-label="Quitar adulto">−</button>
+                                <output data-guests="adults">2</output>
+                                <button type="button" data-step="1" aria-label="Agregar adulto">+</button>
                             </div>
-                            <div class="modal-body">
-                                <form id="pmsBookingForm">
-                                    <div class="row mb-3">
-                                        <div class="col-md-4">
-                                            <label
-                                                for="date_start"
-                                                class="form-label"
-                                            >Entrada</label>
-                                            <input
-                                                type="date"
-                                                class="form-control"
-                                                id="date_start"
-                                                name="date_start"
-                                                required="required"
-                                            />
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label
-                                                for="date_end"
-                                                class="form-label"
-                                            >Salida</label>
-                                            <input
-                                                type="date"
-                                                class="form-control"
-                                                id="date_end"
-                                                name="date_end"
-                                                required="required"
-                                            />
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label
-                                                class="form-label"
-                                            >Disponibilidad</label>
-                                            <div
-                                                id="pms_availability_status"
-                                                class="mt-2 text-muted small"
-                                            >Seleccioná las fechas para consultar</div>
-                                        </div>
-                                    </div>
-                                    <div
-                                        t-if="property.property_type == 'hotel'"
-                                        class="mb-3"
-                                    >
-                                        <label class="form-label">
-                                            Elegí los tipos y la cantidad de habitaciones
-                                        </label>
-                                        <div
-                                            id="pms_hotel_room_types"
-                                            class="amu-hotel-room-list"
-                                        >
-                                            <article
-                                                t-foreach="hotel_room_options"
-                                                t-as="room_option"
-                                                class="amu-hotel-room-option"
-                                                data-hotel-type-row=""
-                                                t-att-data-type-id="room_option['accommodation_type'].id"
-                                                t-att-data-offer-id="room_option['offer'].id"
-                                                t-att-data-max-guests="room_option['max_guests']"
-                                                t-att-data-room-count="room_option['room_count']"
-                                            >
-                                                <div class="amu-hotel-room-option-info">
-                                                    <h6 t-out="room_option['accommodation_type'].name" />
-                                                    <p t-if="room_option['max_guests']">
-                                                        Hasta <t t-out="room_option['max_guests']" /> huéspedes por habitación
-                                                    </p>
-                                                    <span
-                                                        t-if="room_option['is_fallback']"
-                                                        class="amu-hotel-general-rate"
-                                                    >Aplica tarifa general</span>
-                                                    <strong
-                                                        t-out="room_option['price']"
-                                                        t-options="{'widget': 'monetary', 'display_currency': room_option['currency']}"
-                                                    />
-                                                    <small>por noche</small>
-                                                </div>
-                                                <div class="amu-hotel-room-quantity">
-                                                    <label
-                                                        t-att-for="'hotel_room_quantity_' + str(room_option['accommodation_type'].id)"
-                                                    >Habitaciones</label>
-                                                    <input
-                                                        type="number"
-                                                        min="0"
-                                                        step="1"
-                                                        value="0"
-                                                        class="form-control"
-                                                        data-hotel-room-quantity=""
-                                                        t-att-max="room_option['room_count']"
-                                                        t-att-id="'hotel_room_quantity_' + str(room_option['accommodation_type'].id)"
-                                                    />
-                                                </div>
-                                                <div
-                                                    class="amu-hotel-room-assignments"
-                                                    data-hotel-room-assignments=""
-                                                    hidden="hidden"
-                                                />
-                                            </article>
-                                        </div>
-                                    </div>
-                                    <div
-                                        t-if="property.property_type != 'hotel'"
-                                        class="mb-3"
-                                    >
-                                        <label
-                                            for="reservation_type_id"
-                                            class="form-label"
-                                        >
-                                            Reserva
-                                        </label>
-                                        <select
-                                            class="form-select"
-                                            id="reservation_type_id"
-                                            name="reservation_type_id"
-                                            required="required"
-                                        >
-                                            <t
-                                                t-foreach="reservation_types"
-                                                t-as="rt"
-                                            >
-                                                <option
-                                                    t-att-value="rt['offer'].id"
-                                                    t-att-selected="property.property_type != 'hotel' and rt_index == 0"
-                                                    t-att-data-accommodation-type-id="rt['accommodation_type'].id or ''"
-                                                    t-att-data-max-guests="rt['accommodation_type'].capacity or property.no_of_guests or 0"
-                                                >
-                                                    <t
-                                                        t-if="property.property_type != 'hotel'"
-                                                    >Reserva de la propiedad</t>
-                                                    <t t-if="rt['offer'].price">
-                                                        (<t
-                                                        t-esc="rt['offer'].price"
-                                                        t-options='{"widget": "float", "precision": 2}'
-                                                    />&#160;<t
-                                                        t-esc="rt['offer'].currency_id.symbol"
-                                                    />)
-                                                    </t>
-                                                </option>
-                                            </t>
-                                        </select>
-                                    </div>
-                                    <div
-                                        t-if="property.property_type != 'hotel'"
-                                        class="mb-3"
-                                    >
-                                        <label class="form-label">
-                                            Huéspedes
-                                            <t t-if="property.no_of_guests">
-                                            <span class="text-muted small">(max
-                                                    <t
-                                                t-esc="property.no_of_guests"
-                                            />)</span>
-                                        </t>
-                                        </label>
-                                        <div id="pms_guest_list">
-                                            <div
-                                                class="pms-guest-row row mb-2 align-items-center"
-                                            >
-                                                <div class="col-md-4">
-                                                    <input
-                                                        type="text"
-                                                        class="form-control"
-                                                        name="guest_name_0"
-                                                        data-guest-field="name"
-                                                        placeholder="Nombre completo"
-                                                        required="required"
-                                                    />
-                                                </div>
-                                                <div class="col-md-3">
-                                                    <input
-                                                        type="tel"
-                                                        class="form-control"
-                                                        name="guest_phone_0"
-                                                        data-guest-field="phone"
-                                                        placeholder="Teléfono"
-                                                    />
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <input
-                                                        type="email"
-                                                        class="form-control"
-                                                        name="guest_email_0"
-                                                        data-guest-field="email"
-                                                        placeholder="Correo electrónico"
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline-secondary btn-sm mt-2"
-                                            id="pms_add_guest"
-                                            t-att-data-max="property.no_of_guests or 0"
-                                            t-att-data-property-max="property.no_of_guests or 0"
-                                        >
-                                            <i class="oi" data-icon="add" />
-                                            Agregar huésped
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                            <div class="modal-footer">
-                                <button
-                                    type="button"
-                                    class="btn btn-secondary"
-                                    data-bs-dismiss="modal"
-                                >Cancelar</button>
-                                <button
-                                    type="button"
-                                    id="pmsAddToCart"
-                                    class="btn btn-primary"
-                                >
-                                    Continuar
-                                </button>
+                        </div>
+                        <div class="amu-booking-guest-row">
+                            <span>Chicos <em>hasta 17 años</em></span>
+                            <div
+                                class="amu-stepper"
+                                role="group"
+                                aria-label="Chicos"
+                                data-stepper=""
+                                data-min="0"
+                                data-max="50"
+                            >
+                                <button type="button" data-step="-1" aria-label="Quitar chico">−</button>
+                                <output data-guests="children">0</output>
+                                <button type="button" data-step="1" aria-label="Agregar chico">+</button>
                             </div>
                         </div>
                     </div>
                 </div>
-            </t>
+                <label
+                    t-if="property.property_type != 'hotel'"
+                    t-attf-class="amu-booking-offer #{'visually-hidden' if len(reservation_types) == 1 else ''}"
+                >
+                    <small>Reserva de la propiedad</small>
+                    <select id="pmsBookingOffer">
+                        <option
+                            t-foreach="reservation_types"
+                            t-as="rt"
+                            t-att-value="rt['offer'].id"
+                        ><t t-out="rt['offer'].name" /> · <t
+                                t-out="rt['offer'].price"
+                                t-options="{'widget': 'monetary', 'display_currency': rt['offer'].currency_id}"
+                            /> por noche</option>
+                    </select>
+                </label>
+                <p
+                    id="pmsBookingStatus"
+                    class="amu-booking-status"
+                    aria-live="polite"
+                >Elegí las fechas para ver el precio final.</p>
+                <div id="pmsBookingLines" class="amu-booking-price-lines" hidden="hidden" />
+                <div id="pmsBookingTotal" class="amu-booking-sum" hidden="hidden">
+                    <strong>Total final</strong>
+                    <strong data-booking-total="" />
+                </div>
+            </div>
+            <div t-if="can_book" class="amu-booking-mbar">
+                <div>
+                    <small data-booking-range="">Elegí tus fechas</small>
+                    <strong data-booking-total="" />
+                </div>
+                <a href="#book" class="amu-btn">Reservar</a>
+            </div>
+        </xpath>
+        <xpath
+            expr="//div[@id='product_details']/a[hasclass('amu-detail-contact')]"
+            position="before"
+        >
+            <button
+                t-if="can_book"
+                id="pmsReserve"
+                type="button"
+                class="btn btn-primary btn-lg"
+            >Reservar</button>
+            <small
+                t-if="can_book and is_public_user"
+                class="amu-booking-login-hint"
+            >Te vamos a pedir que entres con tu mutual.</small>
         </xpath>
     </template>
 

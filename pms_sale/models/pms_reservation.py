@@ -116,6 +116,11 @@ class PmsReservation(models.Model):
     guest_ids = fields.One2many(
         "pms.reservation.guest", "reservation_id", string="Guests"
     )
+    contact_name = fields.Char(help="Person who made the booking.")
+    contact_document = fields.Char(string="Contact ID Number")
+    contact_phone = fields.Char()
+    contact_email = fields.Char()
+    special_requests = fields.Text()
     priority = fields.Selection(
         AVAILABLE_PRIORITIES,
         index=True,
@@ -280,12 +285,17 @@ class PmsReservation(models.Model):
 
     @api.model
     def _get_active_overlap_domain(self, property_id, start, stop):
-        return [
+        domain = [
             ("property_id", "=", property_id),
             ("stage_id.is_closed", "=", False),
             ("start", "<", stop),
             ("stop", ">", start),
         ]
+        # Lets a customer modify the booking still sitting in their own cart.
+        excluded_ids = self.env.context.get("pms_exclude_reservation_ids")
+        if excluded_ids:
+            domain.append(("id", "not in", list(excluded_ids)))
+        return domain
 
     @api.model
     def is_accommodation_type_available(

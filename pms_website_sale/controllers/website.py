@@ -762,6 +762,15 @@ class PmsWebsiteSale(PmsPropertyWebsite):
                 key=lambda option: option["offer"].price,
             )
             values["starting_accommodation_price"] = reservation_type["offer"]
+        values["hotel_room_by_type"] = {
+            option["accommodation_type"].id: option
+            for option in values["hotel_room_options"]
+        }
+        values["can_book"] = bool(
+            values["hotel_room_options"]
+            if pms_property.property_type == "hotel"
+            else values["reservation_types"]
+        )
         values["is_public_user"] = request.env.user._is_public()
         return values
 
@@ -906,6 +915,27 @@ class PmsWebsiteSale(PmsPropertyWebsite):
                 return {"available": False}
         return {"available": True}
 
+    def _clean_guests(self, guests):
+        """Keep named guests only, and only the fields a customer may set."""
+        cleaned = []
+        for guest in guests if isinstance(guests, list) else []:
+            if not (
+                isinstance(guest, dict)
+                and isinstance(guest.get("name"), str)
+                and guest["name"].strip()
+            ):
+                continue
+            values = {"name": guest["name"].strip()}
+            for field in ("phone", "email"):
+                value = guest.get(field)
+                values[field] = value.strip() if isinstance(value, str) else False
+            if guest.get("is_child"):
+                values["is_child"] = True
+                if isinstance(guest.get("age"), int):
+                    values["age"] = guest["age"]
+            cleaned.append(values)
+        return cleaned
+
     def _create_hotel_booking(self, property_rec, accommodations, start, end):
         if not isinstance(accommodations, list) or not accommodations:
             return {"error": _("Select at least one room type")}
@@ -949,29 +979,7 @@ class PmsWebsiteSale(PmsPropertyWebsite):
                 room_guests = room.get("guests")
                 if not isinstance(room_guests, list):
                     return {"error": _("Invalid guest details")}
-                guests = []
-                for guest in room_guests:
-                    if not (
-                        isinstance(guest, dict)
-                        and isinstance(guest.get("name"), str)
-                        and guest["name"].strip()
-                    ):
-                        continue
-                    guests.append(
-                        {
-                            "name": guest["name"].strip(),
-                            "phone": (
-                                guest.get("phone")
-                                if isinstance(guest.get("phone"), str)
-                                else False
-                            ),
-                            "email": (
-                                guest.get("email")
-                                if isinstance(guest.get("email"), str)
-                                else False
-                            ),
-                        }
-                    )
+                guests = self._clean_guests(room_guests)
                 if not guests:
                     return {"error": _("At least one guest is required per room")}
                 if max_guests and len(guests) > max_guests:
@@ -1127,6 +1135,27 @@ class PmsWebsiteSale(PmsPropertyWebsite):
         accommodations=None,
         **kwargs,
     ):
+        return self._process_booking(
+            property_id,
+            date_start=date_start,
+            date_end=date_end,
+            reservation_type_id=reservation_type_id,
+            accommodation_type_id=accommodation_type_id,
+            guests=guests,
+            accommodations=accommodations,
+        )
+
+    def _process_booking(
+        self,
+        property_id,
+        date_start=None,
+        date_end=None,
+        reservation_type_id=None,
+        accommodation_type_id=None,
+        guests=None,
+        accommodations=None,
+    ):
+        """Create the reservations and add them to the cart."""
         pms_property = request.env["pms.property"].sudo().browse(property_id)
         if (
             not pms_property.exists()
@@ -1173,13 +1202,7 @@ class PmsWebsiteSale(PmsPropertyWebsite):
         if not reservation_type:
             return {"error": _("Invalid reservation type")}
 
-        guests = [
-            guest
-            for guest in (guests or [])
-            if isinstance(guest, dict)
-            and isinstance(guest.get("name"), str)
-            and guest["name"].strip()
-        ]
+        guests = self._clean_guests(guests)
         if not guests:
             return {"error": _("At least one guest is required")}
         max_guests = (

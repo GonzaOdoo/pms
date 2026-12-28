@@ -122,8 +122,25 @@
                                     <field name="name" />
                                     <field name="phone" />
                                     <field name="email" />
+                                    <field name="is_child" />
+                                    <field name="age" invisible="not is_child" />
                                 </list>
                             </field>
+                        </page>
+                        <page name="contact" string="Contact">
+                            <group>
+                                <group>
+                                    <field name="contact_name" />
+                                    <field name="contact_document" />
+                                </group>
+                                <group>
+                                    <field name="contact_phone" widget="phone" />
+                                    <field name="contact_email" widget="email" />
+                                </group>
+                            </group>
+                            <group>
+                                <field name="special_requests" />
+                            </group>
                         </page>
                     </notebook>
                 </sheet>

@@ -10,6 +10,8 @@ class PMSReservationGuest(models.Model):
     name = fields.Char(required=True)
     phone = fields.Char()
     email = fields.Char()
+    is_child = fields.Boolean(string="Child")
+    age = fields.Integer()
     reservation_id = fields.Many2one("pms.reservation", string="Reservation")
     order_line_id = fields.Many2one("sale.order.line", string="Sale Order")
     partner_id = fields.Many2one("res.partner", string="Partner")

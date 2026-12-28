@@ -1,504 +1,443 @@
-// Copyright (c) 2021 Gray Matter Logic
 // License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 /** @odoo-module **/
-import {_t} from "@web/core/l10n/translation";
+const MONTHS = [
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+const WEEKDAYS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 
-(function () {
-    "use strict";
+// Dates travel as local "YYYY-MM-DD" strings, which also sort chronologically.
+const toIso = (date) =>
+    [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+const fromIso = (iso) => {
+    const [year, month, day] = iso.split("-").map(Number);
+    return new Date(year, month - 1, day);
+};
+const formatDay = (iso) => {
+    const date = fromIso(iso);
+    const month = MONTHS[date.getMonth()].slice(0, 3).toLowerCase();
+    return `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${month}`;
+};
+const nightsBetween = (start, end) =>
+    Math.round((fromIso(end) - fromIso(start)) / 86400000);
 
-    function init() {
-        var bookingModal = document.getElementById("pmsBookingModal");
-        if (!bookingModal) {
-            return;
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) {
+        element.className = className;
+    }
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+    return element;
+}
+
+function setupBookingPanel(panel) {
+    const today = toIso(new Date());
+    const isHotel = panel.dataset.bookingFlow === "hotel";
+    const roomRows = [...document.querySelectorAll("[data-hotel-type-row]")];
+    const offerSelect = document.getElementById("pmsBookingOffer");
+    const status = document.getElementById("pmsBookingStatus");
+    const lines = document.getElementById("pmsBookingLines");
+    const totalRow = document.getElementById("pmsBookingTotal");
+    const reserveButton = document.getElementById("pmsReserve");
+    const state = {start: "", end: "", available: false};
+    let quoteRequest = 0;
+    let quoteTimer = null;
+
+    // --- Steppers -------------------------------------------------------
+    const outputOf = (stepper) => stepper.querySelector("output");
+    const valueOf = (stepper) => parseInt(outputOf(stepper).textContent, 10) || 0;
+    const guestStepper = (kind) =>
+        panel.querySelector(`[data-guests="${kind}"]`).closest("[data-stepper]");
+
+    function setStepper(stepper, value) {
+        const min = parseInt(stepper.dataset.min, 10);
+        const max = parseInt(stepper.dataset.max, 10);
+        const bounded = Math.min(max, Math.max(min, value || 0));
+        outputOf(stepper).textContent = bounded;
+        stepper.querySelector('[data-step="-1"]').disabled = bounded <= min;
+        stepper.querySelector('[data-step="1"]').disabled = bounded >= max;
+        const card = stepper.closest(".amu-room-card");
+        if (card) {
+            card.classList.toggle("is-selected", bounded > 0);
         }
+    }
 
-        var addGuestBtn = document.getElementById("pms_add_guest");
-        var propertyId = bookingModal && bookingModal.dataset.propertyId;
-        var isHotelFlow = bookingModal.dataset.bookingFlow === "hotel";
-        var guestList = document.getElementById("pms_guest_list");
-        var hotelTypeRows = Array.from(
-            document.querySelectorAll("[data-hotel-type-row]")
+    // --- Selection ------------------------------------------------------
+    function selectionParams() {
+        const params = {
+            date_start: state.start,
+            date_end: state.end,
+            adults: String(valueOf(guestStepper("adults"))),
+            children: String(valueOf(guestStepper("children"))),
+        };
+        if (isHotel) {
+            params.rooms = roomRows
+                .filter((row) => valueOf(row) > 0)
+                .map((row) => `${row.dataset.typeId}:${valueOf(row)}`)
+                .join(",");
+        } else {
+            params.offer = offerSelect.value;
+        }
+        return params;
+    }
+
+    function setStatus(message, kind) {
+        status.textContent = message;
+        status.className = `amu-booking-status ${kind ? `is-${kind}` : ""}`;
+        status.hidden = !message;
+    }
+
+    function showQuote(quote) {
+        state.available = Boolean(quote);
+        lines.hidden = totalRow.hidden = !quote;
+        lines.replaceChildren(
+            ...(quote ? quote.lines : []).map((line) => {
+                const row = createElement("div");
+                row.append(
+                    createElement("span", "", line.label),
+                    createElement("span", "", line.amount)
+                );
+                return row;
+            })
         );
-        var startInput = document.getElementById("date_start");
-        var endInput = document.getElementById("date_end");
-        var reservationTypeEl = document.getElementById("reservation_type_id");
-        var availStatus = document.getElementById("pms_availability_status");
-        var addToCartBtn = document.getElementById("pmsAddToCart");
+        document.querySelectorAll("[data-booking-total]").forEach((element) => {
+            element.textContent = quote ? quote.total : "";
+        });
+    }
 
-        function selectedAccommodationTypeId() {
-            if (!reservationTypeEl || !reservationTypeEl.value) {
-                return false;
-            }
-            var selectedOption =
-                reservationTypeEl.options[reservationTypeEl.selectedIndex];
-            return selectedOption && selectedOption.dataset.accommodationTypeId
-                ? parseInt(selectedOption.dataset.accommodationTypeId, 10)
-                : false;
+    function drawDates() {
+        for (const key of ["start", "end"]) {
+            panel.querySelector(`[data-date-label="${key}"]`).textContent = state[key]
+                ? formatDay(state[key])
+                : "Elegí fecha";
         }
+        document.querySelector("[data-booking-range]").textContent = state.end
+            ? `${formatDay(state.start)} – ${formatDay(state.end)}`
+            : "Elegí tus fechas";
+    }
 
-        // Set minimum date to today
-        var today = new Date().toISOString().split("T")[0];
-        if (startInput) {
-            startInput.min = today;
-        }
-        if (endInput) {
-            endInput.min = today;
-        }
-
-        function jsonRpc(url, params) {
-            return fetch(url, {
+    async function requestQuote() {
+        const current = ++quoteRequest;
+        try {
+            const response = await fetch(`/property/${panel.dataset.propertyId}/quote`, {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({jsonrpc: "2.0", method: "call", params: params}),
-            })
-                .then(function (r) {
-                    return r.json();
-                })
-                .then(function (data) {
-                    return data.result;
-                });
+                body: JSON.stringify({
+                    jsonrpc: "2.0",
+                    method: "call",
+                    params: selectionParams(),
+                }),
+            });
+            const {result} = await response.json();
+            // A newer selection is already being priced.
+            if (current !== quoteRequest) {
+                return;
+            }
+            if (!result) {
+                throw new Error("Empty quote");
+            }
+            showQuote(result.available ? result : null);
+            setStatus(
+                result.available ? "Disponible para tus fechas" : result.error,
+                result.available ? "ok" : "error"
+            );
+        } catch {
+            if (current === quoteRequest) {
+                showQuote(null);
+                setStatus("No pudimos consultar el precio. Probá de nuevo.", "error");
+            }
         }
+    }
 
-        function checkAvailability() {
-            var start = startInput && startInput.value;
-            var end = endInput && endInput.value;
-            if (!start || !end || !propertyId || !availStatus) {
-                return;
-            }
-            if (start >= end) {
-                availStatus.innerHTML =
-                    '<span class="text-danger">' +
-                    _t("La salida debe ser posterior a la entrada") +
-                    "</span>";
-                return;
-            }
-            availStatus.innerHTML =
-                '<span class="text-muted">' + _t("Consultando disponibilidad…") + "</span>";
-            var params = {
-                date_start: start,
-                date_end: end,
-            };
-            if (isHotelFlow) {
-                params.accommodations = hotelTypeRows
-                    .map(function (row) {
-                        var quantity = parseInt(
-                            row.querySelector("[data-hotel-room-quantity]").value,
-                            10
-                        );
-                        return {
-                            accommodation_type_id: parseInt(row.dataset.typeId, 10),
-                            reservation_type_id: parseInt(row.dataset.offerId, 10),
-                            quantity: quantity || 0,
-                        };
-                    })
-                    .filter(function (selection) {
-                        return selection.quantity > 0;
-                    });
-                if (!params.accommodations.length) {
-                    availStatus.innerHTML =
-                        '<span class="text-muted">' +
-                        _t("Elegí al menos una habitación") +
-                        "</span>";
-                    return;
-                }
-            } else {
-                params.reservation_type_id =
-                    reservationTypeEl && reservationTypeEl.value
-                        ? parseInt(reservationTypeEl.value, 10)
-                        : false;
-                params.accommodation_type_id = selectedAccommodationTypeId();
-            }
-            jsonRpc(
-                "/property/" + propertyId + "/check_availability",
-                params
+    function refresh() {
+        drawDates();
+        clearTimeout(quoteTimer);
+        quoteRequest++;
+        showQuote(null);
+        if (!state.start || !state.end) {
+            setStatus("Elegí las fechas para ver el precio final.");
+            return;
+        }
+        setStatus("Consultando disponibilidad…");
+        quoteTimer = setTimeout(requestQuote, 250);
+    }
+
+    // --- Calendar -------------------------------------------------------
+    const calendar = createElement("div", "amu-calendar");
+    calendar.setAttribute("role", "dialog");
+    calendar.setAttribute("aria-label", "Elegí las fechas");
+    calendar.hidden = true;
+    document.body.append(calendar);
+    const picker = {field: "start", year: 0, month: 0, trigger: null};
+
+    function buildMonth(year, month) {
+        const first = new Date(year, month, 1);
+        const box = createElement("div", "amu-calendar-month");
+        box.append(
+            createElement(
+                "strong",
+                "",
+                `${MONTHS[first.getMonth()]} ${first.getFullYear()}`
             )
-                .then(function (result) {
-                    if (result && result.available) {
-                        availStatus.innerHTML =
-                            '<span class="text-success">' +
-                            '<i class="oi" data-icon="check_circle"></i> ' +
-                            _t("Disponible") +
-                            "</span>";
-                    } else {
-                        var message =
-                            result && result.error
-                                ? result.error
-                                : _t("No disponible para esas fechas");
-                        availStatus.innerHTML =
-                            '<span class="text-danger">' +
-                            '<i class="oi" data-icon="cancel"></i> ' +
-                            message +
-                            "</span>";
-                    }
-                })
-                .catch(function () {
-                    availStatus.innerHTML =
-                        '<span class="text-muted">' +
-                        _t("No se pudo consultar la disponibilidad") +
-                        "</span>";
-                });
+        );
+        const grid = createElement("div", "amu-calendar-days");
+        for (const day of ["L", "M", "M", "J", "V", "S", "D"]) {
+            grid.append(createElement("span", "", day));
         }
-
-        if (startInput) {
-            startInput.addEventListener("change", function () {
-                if (endInput && endInput.value && endInput.value <= startInput.value) {
-                    endInput.value = "";
-                }
-                if (endInput) {
-                    endInput.min = startInput.value;
-                }
-                checkAvailability();
-            });
-        }
-        if (endInput) {
-            endInput.addEventListener("change", checkAvailability);
-        }
-        if (reservationTypeEl) {
-            reservationTypeEl.addEventListener("change", function () {
-                var selectedOption =
-                    reservationTypeEl.options[reservationTypeEl.selectedIndex];
-                var maxGuests = parseInt(
-                    (selectedOption && selectedOption.dataset.maxGuests) ||
-                        (addGuestBtn && addGuestBtn.dataset.propertyMax) ||
-                        "0",
-                    10
-                );
-                if (addGuestBtn) {
-                    addGuestBtn.dataset.max = String(maxGuests);
-                }
-                checkAvailability();
-            });
-        }
-
-        function reindexGuests() {
-            var rows = guestList.querySelectorAll(".pms-guest-row");
-            rows.forEach(function (row, i) {
-                var nameInput = row.querySelector("input[data-guest-field='name']");
-                var phoneInput = row.querySelector("input[data-guest-field='phone']");
-                var emailInput = row.querySelector("input[data-guest-field='email']");
-                if (nameInput) {
-                    nameInput.name = "guest_name_" + i;
-                }
-                if (phoneInput) {
-                    phoneInput.name = "guest_phone_" + i;
-                }
-                if (emailInput) {
-                    emailInput.name = "guest_email_" + i;
-                }
-            });
-        }
-
-        function collectGuests() {
-            var guests = [];
-            guestList.querySelectorAll(".pms-guest-row").forEach(function (row) {
-                var nameInput = row.querySelector("input[data-guest-field='name']");
-                var phoneInput = row.querySelector("input[data-guest-field='phone']");
-                var emailInput = row.querySelector("input[data-guest-field='email']");
-                var name = (nameInput && nameInput.value.trim()) || "";
-                if (name) {
-                    guests.push({
-                        name: name,
-                        phone: (phoneInput && phoneInput.value.trim()) || "",
-                        email: (emailInput && emailInput.value.trim()) || "",
-                    });
-                }
-            });
-            return guests;
-        }
-
-        function createHotelGuestRow(roomCard, index) {
-            var guestRow = document.createElement("div");
-            guestRow.className = "amu-hotel-guest";
-            var nameInput = document.createElement("input");
-            nameInput.type = "text";
-            nameInput.className = "form-control";
-            nameInput.placeholder = _t("Nombre completo");
-            nameInput.required = true;
-            nameInput.dataset.guestField = "name";
-            var phoneInput = document.createElement("input");
-            phoneInput.type = "tel";
-            phoneInput.className = "form-control";
-            phoneInput.placeholder = _t("Teléfono");
-            phoneInput.dataset.guestField = "phone";
-            var emailInput = document.createElement("input");
-            emailInput.type = "email";
-            emailInput.className = "form-control";
-            emailInput.placeholder = _t("Correo electrónico");
-            emailInput.dataset.guestField = "email";
-            guestRow.appendChild(nameInput);
-            guestRow.appendChild(phoneInput);
-            guestRow.appendChild(emailInput);
-            if (index > 0) {
-                var removeButton = document.createElement("button");
-                removeButton.type = "button";
-                removeButton.className = "amu-hotel-guest-remove";
-                removeButton.title = _t("Quitar huésped");
-                removeButton.textContent = "×";
-                removeButton.addEventListener("click", function () {
-                    guestRow.remove();
-                    updateHotelGuestControls(roomCard);
-                });
-                guestRow.appendChild(removeButton);
+        const count = new Date(year, month + 1, 0).getDate();
+        for (let day = 1; day <= count; day++) {
+            const iso = toIso(new Date(year, month, day));
+            const button = createElement("button", "", day);
+            button.type = "button";
+            button.dataset.day = iso;
+            button.setAttribute("aria-label", `${formatDay(iso)} ${first.getFullYear()}`);
+            button.disabled = iso < today;
+            if (day === 1) {
+                button.style.gridColumnStart = ((first.getDay() + 6) % 7) + 1;
             }
-            return guestRow;
-        }
-
-        function updateHotelGuestControls(roomCard) {
-            var guestRows = roomCard.querySelectorAll(".amu-hotel-guest");
-            var addButton = roomCard.querySelector("[data-hotel-add-guest]");
-            var maxGuests = parseInt(roomCard.dataset.maxGuests || "0", 10);
-            addButton.disabled = maxGuests > 0 && guestRows.length >= maxGuests;
-        }
-
-        function addHotelGuest(roomCard) {
-            var guestList = roomCard.querySelector("[data-hotel-guests]");
-            var guestRows = guestList.querySelectorAll(".amu-hotel-guest");
-            var maxGuests = parseInt(roomCard.dataset.maxGuests || "0", 10);
-            if (maxGuests > 0 && guestRows.length >= maxGuests) {
-                window.alert(
-                    _t("Este tipo permite hasta %s huésped(es) por habitación.").replace(
-                        "%s",
-                        maxGuests
-                    )
-                );
-                return;
+            if (iso === state.start || iso === state.end) {
+                button.classList.add("is-edge");
+                button.setAttribute("aria-pressed", "true");
+            } else if (state.end && iso > state.start && iso < state.end) {
+                button.classList.add("is-between");
             }
-            guestList.appendChild(createHotelGuestRow(roomCard, guestRows.length));
-            updateHotelGuestControls(roomCard);
+            grid.append(button);
         }
+        box.append(grid);
+        return box;
+    }
 
-        function createHotelRoomCard(row, index) {
-            var roomCard = document.createElement("section");
-            roomCard.className = "amu-hotel-room-guest-card";
-            roomCard.dataset.maxGuests = row.dataset.maxGuests || "0";
-            var heading = document.createElement("h6");
-            heading.textContent = _t("Habitación %s").replace("%s", index + 1);
-            roomCard.appendChild(heading);
-            var guestList = document.createElement("div");
-            guestList.dataset.hotelGuests = "";
-            roomCard.appendChild(guestList);
-            var addButton = document.createElement("button");
-            addButton.type = "button";
-            addButton.className = "amu-hotel-add-guest";
-            addButton.dataset.hotelAddGuest = "";
-            addButton.textContent = _t("Agregar huésped");
-            addButton.addEventListener("click", function () {
-                addHotelGuest(roomCard);
-            });
-            roomCard.appendChild(addButton);
-            addHotelGuest(roomCard);
-            return roomCard;
-        }
+    function drawCalendar() {
+        const head = createElement("div", "amu-calendar-head");
+        const previous = createElement("button", "", "‹");
+        const next = createElement("button", "", "›");
+        previous.type = next.type = "button";
+        previous.dataset.move = "-1";
+        next.dataset.move = "1";
+        previous.setAttribute("aria-label", "Mes anterior");
+        next.setAttribute("aria-label", "Mes siguiente");
+        previous.disabled = toIso(new Date(picker.year, picker.month, 1)) <= today;
+        head.append(
+            previous,
+            createElement(
+                "span",
+                "",
+                picker.field === "end"
+                    ? "Elegí la fecha de salida"
+                    : "Elegí la fecha de llegada"
+            ),
+            next
+        );
+        const months = createElement("div", "amu-calendar-months");
+        months.append(
+            buildMonth(picker.year, picker.month),
+            buildMonth(picker.year, picker.month + 1)
+        );
+        const foot = createElement("div", "amu-calendar-foot");
+        const nights = state.end ? nightsBetween(state.start, state.end) : 0;
+        const clear = createElement("button", "amu-btn amu-btn-outline", "Borrar");
+        const done = createElement("button", "amu-btn", "Listo");
+        clear.type = done.type = "button";
+        clear.dataset.clear = "";
+        done.dataset.done = "";
+        const actions = createElement("div");
+        actions.append(clear, done);
+        foot.append(
+            createElement(
+                "span",
+                "",
+                nights ? `${nights} ${nights === 1 ? "noche" : "noches"}` : ""
+            ),
+            actions
+        );
+        calendar.replaceChildren(head, months, foot);
+    }
 
-        function renderHotelRooms(row) {
-            var quantityInput = row.querySelector("[data-hotel-room-quantity]");
-            var quantity = parseInt(quantityInput.value, 10) || 0;
-            var roomContainer = row.querySelector(
-                "[data-hotel-room-assignments]"
+    function openCalendar(trigger) {
+        picker.trigger = trigger;
+        picker.field = state.start ? trigger.dataset.calendar : "start";
+        const shown = fromIso(state[picker.field] || state.start || today);
+        picker.year = shown.getFullYear();
+        picker.month = shown.getMonth();
+        drawCalendar();
+        calendar.hidden = false;
+        calendar.style.cssText = "";
+        // Small screens use the bottom sheet defined in the stylesheet.
+        if (window.innerWidth > 720) {
+            const anchor = trigger.getBoundingClientRect();
+            const width = Math.min(660, window.innerWidth - 32);
+            const left = Math.min(anchor.right - width, window.innerWidth - width - 16);
+            const top = Math.min(
+                anchor.bottom + 8,
+                window.innerHeight - calendar.offsetHeight - 16
             );
-            var roomCards = roomContainer.querySelectorAll(
-                ".amu-hotel-room-guest-card"
-            );
-            while (roomCards.length > quantity) {
-                roomCards[roomCards.length - 1].remove();
-                roomCards = roomContainer.querySelectorAll(
-                    ".amu-hotel-room-guest-card"
-                );
-            }
-            while (roomCards.length < quantity) {
-                roomContainer.appendChild(
-                    createHotelRoomCard(row, roomCards.length)
-                );
-                roomCards = roomContainer.querySelectorAll(
-                    ".amu-hotel-room-guest-card"
-                );
-            }
-            roomContainer.hidden = quantity === 0;
+            calendar.style.width = `${width}px`;
+            calendar.style.left = `${Math.max(16, left)}px`;
+            calendar.style.top = `${Math.max(16, top)}px`;
         }
+        const focused =
+            calendar.querySelector(".is-edge") ||
+            calendar.querySelector("[data-day]:not(:disabled)");
+        focused.focus();
+    }
 
-        function collectHotelBookings() {
-            var accommodations = [];
-            var invalid = false;
-            hotelTypeRows.forEach(function (row) {
-                var quantity = parseInt(
-                    row.querySelector("[data-hotel-room-quantity]").value,
-                    10
-                );
-                if (!quantity) {
-                    return;
-                }
-                var rooms = [];
-                row.querySelectorAll(".amu-hotel-room-guest-card").forEach(
-                    function (roomCard) {
-                        var guests = [];
-                        roomCard.querySelectorAll(".amu-hotel-guest").forEach(
-                            function (guestRow) {
-                                var name =
-                                    guestRow.querySelector(
-                                        "[data-guest-field='name']"
-                                    ).value || "";
-                                if (name.trim()) {
-                                    guests.push({
-                                        name: name.trim(),
-                                        phone:
-                                            guestRow.querySelector(
-                                                "[data-guest-field='phone']"
-                                            ).value || "",
-                                        email:
-                                            guestRow.querySelector(
-                                                "[data-guest-field='email']"
-                                            ).value || "",
-                                    });
-                                } else {
-                                    invalid = true;
-                                }
-                            }
-                        );
-                        rooms.push({guests: guests});
-                    }
-                );
-                accommodations.push({
-                    accommodation_type_id: parseInt(row.dataset.typeId, 10),
-                    reservation_type_id: parseInt(row.dataset.offerId, 10),
-                    rooms: rooms,
-                });
-            });
-            if (invalid) {
-                return {error: _t("Completá el nombre de cada huésped.")};
-            }
-            if (!accommodations.length) {
-                return {error: _t("Elegí al menos una habitación.")};
-            }
-            return {accommodations: accommodations};
-        }
-
-        if (isHotelFlow) {
-            hotelTypeRows.forEach(function (row) {
-                var quantityInput = row.querySelector(
-                    "[data-hotel-room-quantity]"
-                );
-                quantityInput.addEventListener("change", function () {
-                    renderHotelRooms(row);
-                    checkAvailability();
-                });
-            });
-        }
-
-        if (addGuestBtn && guestList) {
-            addGuestBtn.addEventListener("click", function () {
-                var maxGuests = parseInt(addGuestBtn.dataset.max || "0", 10);
-                var currentRows = guestList.querySelectorAll(".pms-guest-row").length;
-                if (maxGuests > 0 && currentRows >= maxGuests) {
-                    window.alert(
-                        _t("Este alojamiento permite hasta %s huésped(es).").replace(
-                            "%s",
-                            maxGuests
-                        )
-                    );
-                    return;
-                }
-                var idx = currentRows;
-                var row = document.createElement("div");
-                row.className = "pms-guest-row row mb-2 align-items-center";
-                row.innerHTML =
-                    '<div class="col-md-4">' +
-                    '<input type="text" class="form-control"' +
-                    ' name="guest_name_' +
-                    idx +
-                    '" data-guest-field="name" required />' +
-                    "</div>" +
-                    '<div class="col-md-3">' +
-                    '<input type="tel" class="form-control"' +
-                    ' name="guest_phone_' +
-                    idx +
-                    '" data-guest-field="phone" />' +
-                    "</div>" +
-                    '<div class="col-md-4">' +
-                    '<input type="email" class="form-control"' +
-                    ' name="guest_email_' +
-                    idx +
-                    '" data-guest-field="email" />' +
-                    "</div>" +
-                    '<div class="col-md-1">' +
-                    '<button type="button" class="btn btn-outline-danger btn-sm pms-remove-guest"' +
-                    ">" +
-                    '<i class="oi" data-icon="close"></i>' +
-                    "</button>" +
-                    "</div>";
-                row.querySelector("[data-guest-field='name']").placeholder =
-                    _t("Nombre completo");
-                row.querySelector("[data-guest-field='phone']").placeholder =
-                    _t("Teléfono");
-                row.querySelector("[data-guest-field='email']").placeholder =
-                    _t("Correo electrónico");
-                row.querySelector(".pms-remove-guest").title = _t(
-                    "Quitar huésped"
-                );
-                row.querySelector(".pms-remove-guest").addEventListener(
-                    "click",
-                    function () {
-                        row.remove();
-                        reindexGuests();
-                    }
-                );
-                guestList.appendChild(row);
-            });
-        }
-
-        if (addToCartBtn && propertyId) {
-            addToCartBtn.addEventListener("click", function () {
-                var form = document.getElementById("pmsBookingForm");
-                if (form && !form.reportValidity()) {
-                    return;
-                }
-                var params = {
-                    date_start: startInput && startInput.value,
-                    date_end: endInput && endInput.value,
-                };
-                if (isHotelFlow) {
-                    var hotelBooking = collectHotelBookings();
-                    if (hotelBooking.error) {
-                        window.alert(hotelBooking.error);
-                        return;
-                    }
-                    params.accommodations = hotelBooking.accommodations;
-                } else {
-                    var guests = collectGuests();
-                    if (!guests.length) {
-                        window.alert(_t("Agregá al menos un huésped."));
-                        return;
-                    }
-                    params.reservation_type_id =
-                        reservationTypeEl && parseInt(reservationTypeEl.value, 10);
-                    params.accommodation_type_id = selectedAccommodationTypeId();
-                    params.guests = guests;
-                }
-                addToCartBtn.disabled = true;
-                jsonRpc("/property/" + propertyId + "/add_to_cart", params)
-                    .then(function (result) {
-                        if (result && result.redirect) {
-                            window.location.href = result.redirect;
-                        } else {
-                            window.alert(
-                                (result && result.error) || _t("Ocurrió un error.")
-                            );
-                            addToCartBtn.disabled = false;
-                        }
-                    })
-                    .catch(function () {
-                        window.alert(
-                            _t("No se pudo continuar con la reserva. Intentá nuevamente.")
-                        );
-                        addToCartBtn.disabled = false;
-                    });
-            });
+    function closeCalendar() {
+        if (!calendar.hidden) {
+            calendar.hidden = true;
+            picker.trigger.focus();
         }
     }
 
-    // Execute init whether DOM is still loading or already ready
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-    } else {
-        init();
+    function pickDay(iso) {
+        if (picker.field === "end" && iso > state.start) {
+            state.end = iso;
+            closeCalendar();
+        } else {
+            state.start = iso;
+            state.end = "";
+            picker.field = "end";
+            drawCalendar();
+            calendar.querySelector(`[data-day="${iso}"]`).focus();
+        }
+        refresh();
     }
-})();
+
+    calendar.addEventListener("click", (event) => {
+        // Redrawing detaches the clicked node, so the outside-click handler
+        // on the document must not see this event.
+        event.stopPropagation();
+        const button = event.target.closest("button");
+        if (!button) {
+            return;
+        }
+        if (button.dataset.day) {
+            pickDay(button.dataset.day);
+        } else if (button.dataset.move) {
+            const {move} = button.dataset;
+            const shown = new Date(picker.year, picker.month + Number(move), 1);
+            picker.year = shown.getFullYear();
+            picker.month = shown.getMonth();
+            drawCalendar();
+            const again = calendar.querySelector(`[data-move="${move}"]`);
+            (again.disabled ? calendar.querySelector('[data-move="1"]') : again).focus();
+        } else if ("clear" in button.dataset) {
+            state.start = state.end = "";
+            picker.field = "start";
+            drawCalendar();
+            refresh();
+        } else {
+            closeCalendar();
+        }
+    });
+    document.addEventListener("click", (event) => {
+        // The reserve button opens the calendar too when dates are missing.
+        if (
+            !calendar.hidden &&
+            !event.target.closest("[data-calendar], #pmsReserve")
+        ) {
+            calendar.hidden = true;
+        }
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            closeCalendar();
+        }
+    });
+    const triggers = [...panel.querySelectorAll("[data-calendar]")];
+    for (const trigger of triggers) {
+        trigger.addEventListener("click", () => openCalendar(trigger));
+    }
+
+    // --- Wiring ---------------------------------------------------------
+    for (const stepper of document.querySelectorAll("[data-stepper]")) {
+        stepper.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-step]");
+            if (button) {
+                setStepper(stepper, valueOf(stepper) + Number(button.dataset.step));
+                refresh();
+            }
+        });
+    }
+    if (offerSelect) {
+        offerSelect.addEventListener("change", refresh);
+    }
+    reserveButton.addEventListener("click", () => {
+        if (state.available) {
+            const query = new URLSearchParams(selectionParams());
+            window.location.href = `/property/${panel.dataset.propertyId}/reserve?${query}`;
+        } else if (!state.start || !state.end) {
+            openCalendar(triggers[0]);
+        } else {
+            status.scrollIntoView({block: "center"});
+        }
+    });
+
+    // --- Initial selection, restored when coming back from the next step ---
+    const initial = new URLSearchParams(window.location.search);
+    const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
+    const start = initial.get("date_start");
+    const end = initial.get("date_end");
+    if (isDate(start) && isDate(end) && start >= today && start < end) {
+        state.start = start;
+        state.end = end;
+    }
+    const capacity = parseInt(panel.dataset.maxGuests, 10);
+    const defaultAdults = !isHotel && capacity === 1 ? 1 : 2;
+    setStepper(
+        guestStepper("adults"),
+        parseInt(initial.get("adults"), 10) || defaultAdults
+    );
+    setStepper(guestStepper("children"), parseInt(initial.get("children"), 10));
+    const quantities = Object.fromEntries(
+        (initial.get("rooms") || "").split(",").map((room) => room.split(":"))
+    );
+    roomRows.forEach((row, index) => {
+        const quantity = initial.has("rooms")
+            ? parseInt(quantities[row.dataset.typeId], 10)
+            : Number(index === 0);
+        setStepper(row, quantity);
+    });
+    const offer = initial.get("offer");
+    if (offerSelect && [...offerSelect.options].some((item) => item.value === offer)) {
+        offerSelect.value = offer;
+    }
+    refresh();
+}
+
+function setupDetailsForm(form) {
+    const button = form.querySelector("[type='submit']");
+    form.addEventListener("submit", () => {
+        button.disabled = true;
+    });
+    // The browser may restore the page as it was left, button included.
+    window.addEventListener("pageshow", () => {
+        button.disabled = false;
+    });
+    const invalid = form.querySelector("[aria-invalid]");
+    if (invalid) {
+        invalid.focus();
+    }
+}
+
+function init() {
+    const panel = document.getElementById("pmsBooking");
+    if (panel) {
+        setupBookingPanel(panel);
+    }
+    const form = document.getElementById("pmsBookingDetails");
+    if (form) {
+        setupDetailsForm(form);
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+} else {
+    init();
+}
