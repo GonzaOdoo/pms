@@ -1,0 +1,36 @@
+<odoo>
+    <template id="homepage_steps" name="PMS homepage how it works">
+        <section id="como" class="amu-section" aria-labelledby="amu-howto-title">
+            <div class="amu-howto">
+                <img
+                    class="amu-howto-photo"
+                    src="/pms_website/static/img/playa.jpg"
+                    alt="Libro, cámara y perfume sobre una lona frente al mar"
+                    loading="lazy"
+                />
+                <div class="amu-howto-content">
+                    <h2 id="amu-howto-title">Reservá simple y rápido</h2>
+                    <p>Tres pasos desde el celu. Antes de que se caliente el agua del mate.</p>
+                    <ol>
+                        <li>
+                            <b aria-hidden="true">1</b>
+                            <strong>Contanos con quién vas</strong>
+                            <span>Te mostramos solo lugares donde entran todos.</span>
+                        </li>
+                        <li>
+                            <b aria-hidden="true">2</b>
+                            <strong>Compará con el precio final</strong>
+                            <span>Sin sorpresas al pagar.</span>
+                        </li>
+                        <li>
+                            <b aria-hidden="true">3</b>
+                            <strong>Confirmá y listo</strong>
+                            <span>El voucher te llega por mail y WhatsApp.</span>
+                        </li>
+                    </ol>
+                    <a class="amu-pill amu-pill-primary" href="/property">Buscá tu lugar</a>
+                </div>
+            </div>
+        </section>
+    </template>
+</odoo>

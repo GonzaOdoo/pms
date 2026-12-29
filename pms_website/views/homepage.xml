@@ -205,6 +205,10 @@
                 </section>
                 <t t-call="pms_website.homepage_destinations"/>
                 <t t-call="pms_website.homepage_values"/>
+                <t t-call="pms_website.homepage_groups"/>
+                <t t-call="pms_website.homepage_steps"/>
+                <t t-call="pms_website.homepage_faq"/>
+                <t t-call="pms_website.homepage_mutual"/>
             </main>
         </xpath>
     </template>

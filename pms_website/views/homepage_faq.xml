@@ -1,0 +1,39 @@
+<odoo>
+    <template id="homepage_faq" name="PMS homepage FAQ">
+        <section id="faq" class="amu-section amu-faq" aria-labelledby="amu-faq-title">
+            <div class="amu-section-heading">
+                <h2 id="amu-faq-title">¿Tenés dudas?</h2>
+            </div>
+            <div class="amu-faq-list">
+                <details>
+                    <summary>¿Tengo que ser socio de una mutual?</summary>
+                    <!-- Respuesta a definir con RECYDES. -->
+                    <p><t t-call="pms_website.whatsapp_link">Escribinos por WhatsApp</t> y te contamos.</p>
+                </details>
+                <details>
+                    <summary>¿Los chicos pagan?</summary>
+                    <p>Depende de la edad y del lugar. En cada alojamiento ves la tabla, y el total ya los incluye.</p>
+                </details>
+                <details>
+                    <summary>Somos muchos, ¿podemos reservar?</summary>
+                    <p>¡Claro! Poné cuántos son en el buscador y te mostramos solo lugares donde entran todos.</p>
+                </details>
+                <details>
+                    <summary>¿Me hacen factura para la empresa?</summary>
+                    <!-- Respuesta a definir con RECYDES. -->
+                    <p><t t-call="pms_website.whatsapp_link">Escribinos por WhatsApp</t> y te contamos.</p>
+                </details>
+                <details id="faq-cancelar">
+                    <summary>¿Puedo cancelar?</summary>
+                    <!-- Respuesta a definir con RECYDES. -->
+                    <p><t t-call="pms_website.whatsapp_link">Escribinos por WhatsApp</t> y te contamos.</p>
+                </details>
+                <details>
+                    <summary>¿Cómo pago?</summary>
+                    <!-- Respuesta a definir con RECYDES. -->
+                    <p><t t-call="pms_website.whatsapp_link">Escribinos por WhatsApp</t> y te contamos.</p>
+                </details>
+            </div>
+        </section>
+    </template>
+</odoo>

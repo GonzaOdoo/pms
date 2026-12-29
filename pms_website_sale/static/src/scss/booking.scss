@@ -290,6 +290,15 @@ $amu-booking-text: "AMU Oswald", sans-serif;
     .amu-property-detail {
         padding-bottom: 70px;
     }
+
+    // Keep the footer and the WhatsApp button clear of the fixed booking bar.
+    body:has(.amu-booking-mbar) .amu-footer {
+        padding-bottom: 84px;
+    }
+
+    body:has(.amu-booking-mbar) .amu-whatsapp {
+        bottom: 92px;
+    }
 }
 
 @media (max-width: 640px) {

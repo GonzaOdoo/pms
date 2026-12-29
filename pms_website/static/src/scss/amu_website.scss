@@ -565,25 +565,6 @@ body{
         width: 100%;
         margin-top: 4px;
     }
-    .amu-footer {
-        padding: 38px 20px 16px;
-    }
-
-    .amu-footer-main {
-        grid-template-columns: 1fr;
-        gap: 22px;
-        padding-bottom: 28px;
-    }
-
-    .amu-footer-links {
-        justify-content: flex-start;
-    }
-
-    .amu-footer-bottom {
-        flex-direction: column;
-        gap: 6px;
-    }
-
     .amu-results {
         width: #{'min(calc(100% - 32px), 560px)'};
         padding-top: 20px;
@@ -632,86 +613,6 @@ body{
     .amu-destination-card img {
         transition: none;
     }
-}
-
-
-#Footer
-
-
-.amu-footer {
-    padding: 54px #{'max(24px, calc((100% - 1240px) / 2))'} 18px;
-    background: var(--amu-ink);
-    color: #f3f0e9;
-    font-family: "AMU Oswald", sans-serif;
-}
-
-.amu-footer-main {
-    display: grid;
-    grid-template-columns: minmax(180px, 0.7fr) minmax(220px, 1fr) minmax(220px, 0.8fr);
-    align-items: center;
-    gap: 40px;
-    padding-bottom: 38px;
-}
-
-.amu-footer-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    width: fit-content;
-    color: #f3f0e9 !important;
-    font-family: "AMU Gravitas", Georgia, serif;
-    font-size: 15px;
-    line-height: 1.45;
-    letter-spacing: 0.04em;
-}
-
-.amu-footer-brand:hover {
-    text-decoration: none;
-}
-
-.amu-footer-mark {
-    color: var(--amu-glacier);
-    font-family: "AMU Oswald", sans-serif;
-    font-size: 40px;
-    line-height: 1;
-}
-
-.amu-footer-message {
-    max-width: 320px;
-    margin: 0;
-    color: rgba(243, 240, 233, 0.74);
-    font-size: 18px;
-    line-height: 1.5;
-}
-
-.amu-footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 12px 24px;
-}
-
-.amu-footer-links a {
-    color: #f3f0e9;
-    font-size: 14px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.amu-footer-links a:hover,
-.amu-footer-links a:focus-visible {
-    color: var(--amu-glacier);
-}
-
-.amu-footer-bottom {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(243, 240, 233, 0.22);
-    color: rgba(243, 240, 233, 0.62);
-    font-size: 13px;
-    letter-spacing: 0.04em;
 }
 
 .amu-results {

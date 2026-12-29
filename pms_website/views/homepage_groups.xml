@@ -1,0 +1,82 @@
+<odoo>
+    <template id="homepage_groups" name="PMS homepage travel groups">
+        <section id="grupos" class="amu-section" aria-labelledby="amu-groups-title">
+            <div class="amu-section-heading">
+                <h2 id="amu-groups-title">¿Con quién viajás?</h2>
+                <p>Elegí tu plan y te mostramos lo que mejor te queda.</p>
+            </div>
+            <div class="amu-group-grid">
+                <a class="amu-group-card" href="/property?adults=2&amp;children=2">
+                    <img
+                        class="amu-group-photo amu-group-photo-family"
+                        src="/pms_website/static/img/carpa.jpg"
+                        alt=""
+                        loading="lazy"
+                    />
+                    <div class="amu-group-details">
+                        <h3>En familia</h3>
+                        <p>Lugares donde entran todos y los chicos la pasan bárbaro.</p>
+                        <span class="amu-group-features">Pileta climatizada · Club infantil</span>
+                        <span class="amu-group-link">Elegí este plan →</span>
+                    </div>
+                </a>
+                <a class="amu-group-card" href="/property?adults=2">
+                    <img
+                        class="amu-group-photo amu-group-photo-couple"
+                        src="/pms_website/static/img/sabanas.jpg"
+                        alt=""
+                        loading="lazy"
+                    />
+                    <div class="amu-group-details">
+                        <h3>En pareja</h3>
+                        <p>Escapadas tranquilas para desconectar de verdad.</p>
+                        <span class="amu-group-features">Suites · Spa · Vista</span>
+                        <span class="amu-group-link">Elegí este plan →</span>
+                    </div>
+                </a>
+                <a class="amu-group-card" href="/property?adults=6">
+                    <img
+                        class="amu-group-photo amu-group-photo-friends"
+                        src="/pms_website/static/img/bosque.jpg"
+                        alt=""
+                        loading="lazy"
+                    />
+                    <div class="amu-group-details">
+                        <h3>Con amigos</h3>
+                        <p>Cabañas grandes para estar todos juntos.</p>
+                        <span class="amu-group-features">Hasta 12 personas · Parrilla</span>
+                        <span class="amu-group-link">Elegí este plan →</span>
+                    </div>
+                </a>
+                <a class="amu-group-card" href="/property?adults=10">
+                    <img
+                        class="amu-group-photo amu-group-photo-group"
+                        src="/pms_website/static/img/vendimia.jpg"
+                        alt=""
+                        loading="lazy"
+                    />
+                    <div class="amu-group-details">
+                        <h3>En grupo</h3>
+                        <p>Equipos, contingentes, encuentros y capacitaciones.</p>
+                        <span class="amu-group-features">Capacidad para 10, 20 o más</span>
+                        <span class="amu-group-link">Elegí este plan →</span>
+                    </div>
+                </a>
+                <a class="amu-group-card" href="/property?adults=1&amp;work=1">
+                    <img
+                        class="amu-group-photo amu-group-photo-work"
+                        src="/pms_website/static/img/edificios.jpg"
+                        alt=""
+                        loading="lazy"
+                    />
+                    <div class="amu-group-details">
+                        <h3>Por trabajo</h3>
+                        <p>Tu base cómoda para trabajar fuera de casa.</p>
+                        <span class="amu-group-features">Wifi · Escritorio · Factura</span>
+                        <span class="amu-group-link">Elegí este plan →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </template>
+</odoo>

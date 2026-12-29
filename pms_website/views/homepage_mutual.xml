@@ -1,0 +1,19 @@
+<odoo>
+    <template id="homepage_mutual" name="PMS homepage call to mutuals">
+        <section id="mutual" class="amu-section" aria-labelledby="amu-mutual-title">
+            <div class="amu-mutual">
+                <div class="amu-mutual-content">
+                    <h2 id="amu-mutual-title">¿Tu mutual tiene un alojamiento?</h2>
+                    <p>Sumalo a la red y llegá a viajeros de todo el país.</p>
+                    <a class="amu-pill amu-pill-light" href="/contactus">Sumá tu alojamiento</a>
+                </div>
+                <img
+                    class="amu-mutual-photo"
+                    src="/pms_website/static/img/vendimia.jpg"
+                    alt="Manos cosechando uvas"
+                    loading="lazy"
+                />
+            </div>
+        </section>
+    </template>
+</odoo>

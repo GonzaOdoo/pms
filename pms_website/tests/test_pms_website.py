@@ -548,7 +548,11 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertIn(b"amu-occupancy-popover", response.content)
         self.assertIn(b'data-occupancy-stepper="adults"', response.content)
         self.assertIn(b'name="adults"', response.content)
-        self.assertIn(b"amu-footer", response.content)
+        self.assertIn(b'<footer id="bottom"', response.content)
+        self.assertIn(b"amu-whatsapp", response.content)
+        self.assertEqual(response.content.count(b'class="amu-group-card"'), 5)
+        for anchor in (b"destinos", b"como", b"faq", b"faq-cancelar", b"mutual"):
+            self.assertIn(b'id="%s"' % anchor, response.content)
         self.assertIn(b'aria-labelledby="amu-destinations-title"', response.content)
         self.assertIn(b"/pms_website/static/img/ciudad.JPG", response.content)
         self.assertIn(b"El Calafate", response.content)
