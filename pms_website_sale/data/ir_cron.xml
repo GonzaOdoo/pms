@@ -1,0 +1,10 @@
+<odoo noupdate="1">
+    <record id="ir_cron_cancel_unpaid_bookings" model="ir.cron">
+        <field name="name">PMS: cancel unpaid website bookings</field>
+        <field name="model_id" ref="sale.model_sale_order" />
+        <field name="state">code</field>
+        <field name="code">model._cron_cancel_unpaid_bookings()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+    </record>
+</odoo>

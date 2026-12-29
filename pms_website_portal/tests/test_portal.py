@@ -603,3 +603,61 @@ class TestProviderPortal(HttpCase):
 
     def test_non_provider_cannot_open_offer_panel(self):
         self.assertEqual(self._get("/my/offers", login="cli").status_code, 404)
+
+    def test_affiliate_client_by_email(self):
+        client = self.client_user.partner_id
+        client.email = "Cliente@Example.com"
+        mutual = self.mutual["a"]["partner"]
+        self.mutual["b"]["partner"].email = "op_b@example.com"
+        # La página no muestra clientes ajenos.
+        self.assertNotIn("Cliente@Example.com", self._get("/my/affiliates").text)
+
+        for email, message in (
+            ("no-es-un-email", "email válido"),
+            ("nadie@example.com", "No encontramos"),
+            ("%@example.com", "No encontramos"),
+            # Las otras mutuales no son afiliables.
+            ("op_b@example.com", "No encontramos"),
+        ):
+            response = self._post("/my/affiliates/add", {"email": email})
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(message, response.text)
+        self.assertFalse(self.mutual["b"]["partner"].mutual_id)
+
+        response = self._post("/my/affiliates/add", {"email": " cliente@example.com "})
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(client.mutual_id, mutual)
+        self.assertEqual(client.commercial_partner_id, client)
+        remove_url = f"/my/affiliates/{client.id}/remove"
+        self.assertIn(remove_url, self._get("/my/affiliates").text)
+        response = self._post("/my/affiliates/add", {"email": "cliente@example.com"})
+        self.assertIn("ya está en tu lista", response.text)
+
+        # Otra mutual no lo ve, no se lo puede llevar ni lo puede quitar.
+        self.assertNotIn(remove_url, self._get("/my/affiliates", login="op_b").text)
+        response = self._post(
+            "/my/affiliates/add", {"email": "cliente@example.com"}, login="op_b"
+        )
+        self.assertIn("No encontramos", response.text)
+        self.assertEqual(self._post(remove_url, {}, login="op_b").status_code, 404)
+        self.assertEqual(client.mutual_id, mutual)
+
+        self._post(remove_url, {})
+        self.assertFalse(client.mutual_id)
+
+    def test_affiliate_client_by_login(self):
+        self.client_user.login = "cliente@example.com"
+        self.client_user.partner_id.email = "otro@example.com"
+        self._post("/my/affiliates/add", {"email": "cliente@example.com"})
+        self.assertEqual(
+            self.client_user.partner_id.mutual_id, self.mutual["a"]["partner"]
+        )
+
+    def test_client_cannot_manage_affiliates(self):
+        self.client_user.partner_id.email = "cliente@example.com"
+        self.assertEqual(self._get("/my/affiliates", login="cli").status_code, 404)
+        response = self._post(
+            "/my/affiliates/add", {"email": "cliente@example.com"}, login="cli"
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(self.client_user.partner_id.mutual_id)

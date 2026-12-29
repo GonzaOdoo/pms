@@ -18,6 +18,7 @@
         "views/property_wizard.xml",
         "views/rooms.xml",
         "views/reservations.xml",
+        "views/affiliates.xml",
     ],
     "assets": {
         "web.assets_frontend": [

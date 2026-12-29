@@ -4,6 +4,14 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form" />
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field
+                    name="mutual_id"
+                    domain="[('id', '!=', id), ('is_property', '=', False)]"
+                    options="{'no_create': True}"
+                    invisible="is_property"
+                />
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="property" string="Property" invisible="True">
                     <group>
@@ -21,6 +29,7 @@
         <field name="arch" type="xml">
             <field name="display_name" position="after">
                 <field name="is_property" optional="hide" />
+                <field name="mutual_id" optional="hide" />
             </field>
         </field>
     </record>
@@ -32,12 +41,18 @@
         <field name="arch" type="xml">
             <field name="user_id" position="after">
                 <field name="is_property" />
+                <field name="mutual_id" />
             </field>
             <filter name="group_country" position="after">
                 <filter
                     name="group_is_property"
                     string="Property"
                     context="{'group_by': 'is_property'}"
+                />
+                <filter
+                    name="group_mutual"
+                    string="Mutual"
+                    context="{'group_by': 'mutual_id'}"
                 />
             </filter>
         </field>

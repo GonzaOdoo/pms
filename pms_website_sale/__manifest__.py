@@ -16,6 +16,7 @@
     ],
     "data": [
         "data/website_menu.xml",
+        "data/ir_cron.xml",
         "security/ir.access.csv",
         "security/pms_website_sale.xml",
         "views/templates.xml",

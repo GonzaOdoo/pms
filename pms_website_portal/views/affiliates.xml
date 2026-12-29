@@ -1,0 +1,46 @@
+<odoo>
+    <template id="page_affiliates" name="Panel: afiliados">
+        <t t-call="pms_website_portal.layout">
+            <section class="ts-card">
+                <h2>Agregar afiliado</h2>
+                <p class="ts-muted">Escribí el email con el que el cliente se registró en el portal.</p>
+                <form class="ts-search" method="post" action="/my/affiliates/add">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="email" name="email" required="required" t-att-value="email" placeholder="nombre@ejemplo.com" aria-label="Email del cliente" t-att-aria-invalid="'true' if error else None" t-att-aria-describedby="'ts-affiliate-error' if error else None"/>
+                    <button type="submit" class="ts-btn">Agregar</button>
+                </form>
+                <p t-if="error" id="ts-affiliate-error" class="ts-error" role="alert" t-out="error"/>
+            </section>
+
+            <section class="ts-card">
+                <h2>Mis afiliados</h2>
+                <form t-if="affiliates or q" class="ts-search" method="get" action="/my/affiliates">
+                    <input type="search" name="q" t-att-value="q" placeholder="Buscar por nombre o email" aria-label="Buscar afiliados"/>
+                    <button type="submit" class="ts-btn ts-btn-ghost">Buscar</button>
+                </form>
+                <p t-if="not affiliates" class="ts-empty">
+                    <t t-if="q">Ningún afiliado coincide con la búsqueda.</t>
+                    <t t-else="">Todavía no tenés afiliados.</t>
+                </p>
+                <div t-else="" class="ts-table-wrap">
+                    <table class="ts-table">
+                        <thead><tr><th>Cliente</th><th>Email</th><th>Teléfono</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="affiliates" t-as="affiliate">
+                                <td t-out="affiliate.name"/>
+                                <td t-out="affiliate.email or '—'"/>
+                                <td t-out="affiliate.phone or '—'"/>
+                                <td class="ts-right">
+                                    <form method="post" t-attf-action="/my/affiliates/#{affiliate.id}/remove">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="ts-btn ts-btn-danger" t-attf-aria-label="Quitar a #{affiliate.name}">Quitar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

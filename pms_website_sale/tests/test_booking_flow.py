@@ -31,7 +31,9 @@ class TestBookingFlow(PaymentHttpCommon):
         )
         cls.traveller.partner_id.write(
             {
+                # A parent company must not end up being invoiced.
                 "parent_id": cls.mutual.id,
+                "mutual_id": cls.mutual.id,
                 "type": "other",
                 "street": "Calle 1",
                 "city": "Mendoza",
@@ -264,6 +266,9 @@ class TestBookingFlow(PaymentHttpCommon):
         )
         self.assertEqual(reservation.guest_ids.filtered("is_child").age, 9)
         self.assertEqual(reservation.sale_order_id.amount_total, 300)
+        self.assertEqual(
+            reservation.sale_order_id.partner_invoice_id, self.traveller.partner_id
+        )
 
         payment = self.url_open("/shop/checkout?try_skip_step=true")
         self.assertEqual(urlparse(payment.url).path, "/shop/payment")
@@ -344,3 +349,78 @@ class TestBookingFlow(PaymentHttpCommon):
         page = self.url_open("/shop/confirmation").text
         self.assertIn("Reserva confirmada", page)
         self.assertIn(reservation.name, page)
+
+    def _book_house(self):
+        self._login()
+        self._submit(self.house, {}, {**self.contact, "guest_0_1": "Beto"})
+        return self._reservations(self.house)
+
+    def _age(self, records, hours):
+        """Pretend the records were created ``hours`` ago."""
+        self.env.flush_all()
+        self.env.cr.execute(
+            f"UPDATE {records._table} SET create_date = %s WHERE id = ANY(%s)",
+            [fields.Datetime.now() - timedelta(hours=hours), records.ids],
+        )
+        records.invalidate_recordset()
+
+    def _pay(self, order):
+        return self._create_transaction(
+            "redirect",
+            amount=order.amount_total,
+            currency_id=order.currency_id.id,
+            partner_id=order.partner_id.id,
+            sale_order_ids=[(6, 0, order.ids)],
+        ).with_context(payment_safe_write=True)
+
+    def test_unpaid_booking_expires_after_24_hours(self):
+        reservation = self._book_house()
+        order = reservation.sale_order_id
+        self._age(reservation, 23)
+        self.env["sale.order"]._cron_cancel_unpaid_bookings()
+        self.assertFalse(reservation.stage_id.is_closed)
+
+        self._age(reservation, 25)
+        self.env.ref(
+            "pms_website_sale.ir_cron_cancel_unpaid_bookings"
+        ).method_direct_trigger()
+        self.assertEqual(
+            reservation.stage_id, self.env.ref("pms_sale.pms_stage_cancelled")
+        )
+        self.assertEqual(order.state, "cancel")
+        self.assertEqual(self.url_open("/shop/payment").status_code, 200)
+        self.authenticate(None, None)
+        self.assertTrue(self._quote(self.house)["available"])
+
+    def test_announced_transfer_restarts_the_24_hours(self):
+        reservation = self._book_house()
+        order = reservation.sale_order_id
+        self.url_open("/shop/checkout?try_skip_step=true")
+        self.url_open("/shop/payment")
+        transaction = self._pay(order)
+        transaction._set_pending()
+        self._age(reservation, 40)
+        self._age(transaction, 20)
+        self.env["sale.order"]._cron_cancel_unpaid_bookings()
+        self.assertFalse(reservation.stage_id.is_closed)
+
+        self._age(transaction, 25)
+        self.env["sale.order"]._cron_cancel_unpaid_bookings()
+        self.assertTrue(reservation.stage_id.is_closed)
+        self.assertIn(
+            "Esta reserva se canceló", self.url_open("/shop/confirmation").text
+        )
+
+    def test_paid_or_confirmed_bookings_do_not_expire(self):
+        reservation = self._book_house()
+        transaction = self._pay(reservation.sale_order_id)
+        transaction._set_done()
+        self._age(reservation, 48)
+        self._age(transaction, 48)
+        self.env["sale.order"]._cron_cancel_unpaid_bookings()
+        self.assertFalse(reservation.stage_id.is_closed)
+
+        transaction.unlink()
+        reservation.action_confirm()
+        self.env["sale.order"]._cron_cancel_unpaid_bookings()
+        self.assertFalse(reservation.stage_id.is_closed)

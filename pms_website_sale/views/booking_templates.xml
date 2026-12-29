@@ -284,14 +284,22 @@
                             <t t-elif="booking_status == 'pending'">
                                 <p class="amu-voucher-status is-pending">Pago pendiente</p>
                                 <h1>Recibimos tu reserva</h1>
-                                <p>La confirmamos cuando se acredite el pago.</p>
+                                <p>La confirmamos cuando se acredite el pago. Guardamos tu lugar por 24 horas: si no se acredita en ese plazo, la reserva se cancela.</p>
+                            </t>
+                            <t t-elif="booking_status == 'cancelled'">
+                                <p class="amu-voucher-status is-failed">Reserva cancelada</p>
+                                <h1>Esta reserva se canceló</h1>
+                                <p>Las reservas sin pago se cancelan a las 24 horas. Podés volver a reservar cuando quieras.</p>
                             </t>
                             <t t-else="">
                                 <p class="amu-voucher-status is-failed">Pago no realizado</p>
                                 <h1>Todavía falta el pago</h1>
                                 <p>No pudimos procesarlo, así que la reserva no está confirmada.</p>
                             </t>
-                            <t t-call="website_sale.payment_confirmation_status" />
+                            <t
+                                t-if="booking_status != 'cancelled'"
+                                t-call="website_sale.payment_confirmation_status"
+                            />
                             <dl t-foreach="bookings" t-as="booking">
                                 <div>
                                     <dt>Código</dt>
@@ -333,7 +341,7 @@
                                     t-att-href="bookings[0]['property'].website_url"
                                 >Ver el alojamiento</a>
                                 <a
-                                    t-if="booking_status != 'failed'"
+                                    t-if="booking_status in ('confirmed', 'pending')"
                                     class="amu-btn amu-btn-outline"
                                     href="/shop/print"
                                     target="_blank"

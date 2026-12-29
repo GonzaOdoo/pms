@@ -32,6 +32,7 @@
                         <a href="/my/offers" t-att-class="'is-active' if ts_active == 'offers' else ''">Ofertas</a>
                         <a href="/my/rooms" t-att-class="'is-active' if ts_active == 'rooms' else ''">Habitaciones</a>
                         <a href="/my/reservations" t-att-class="'is-active' if ts_active == 'reservations' else ''">Administrar reservas</a>
+                        <a href="/my/affiliates" t-att-class="'is-active' if ts_active == 'affiliates' else ''">Afiliados</a>
                     </nav>
                     <div class="ts-side-foot">
                         <div class="ts-user" t-out="request.env.user.commercial_partner_id.name"/>

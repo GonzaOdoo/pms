@@ -24,7 +24,7 @@
 .ts-user{font-weight:600}
 
 /* Contenido */
-.ts-main{padding:28px clamp(16px,3vw,40px) 48px;max-width:1180px;width:100%}
+.ts-main{min-width:0;padding:28px clamp(16px,3vw,40px) 48px;max-width:1180px;width:100%}
 .ts-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .ts-head h1{font-size:26px;margin:0;letter-spacing:-.01em}
 .ts-card{background:var(--ts-surface);border:1px solid var(--ts-line);border-radius:var(--ts-radius);padding:18px 20px;margin-bottom:18px}
@@ -74,6 +74,7 @@
 .ts-dl dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ts-muted)}
 .ts-dl dd{margin:2px 0 0}
 .ts-muted{color:var(--ts-muted)}
+.ts-error{color:var(--ts-danger);font-weight:600;margin:0}
 .ts-wizard{max-width:900px;margin-inline:auto}
 .ts-wizard-property{display:flex;align-items:center;gap:12px;margin:0 0 20px;font-size:18px}
 .ts-wizard-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:28px}

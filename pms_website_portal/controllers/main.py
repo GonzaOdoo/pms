@@ -11,6 +11,7 @@ from PIL import Image, UnidentifiedImageError
 from odoo import fields, http
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
+from odoo.tools import email_normalize
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
@@ -33,6 +34,8 @@ FLASH = {
     "saved": "Cambios guardados",
     "created": "Registro creado",
     "completed": "La propiedad quedó configurada y lista para revisión.",
+    "affiliated": "Afiliado agregado",
+    "unaffiliated": "El cliente ya no está afiliado",
     "error": "Revisá los datos: falta un campo obligatorio o hay un valor inválido",
     "rate_in_use": "No se puede quitar una tarifa que ya está asociada a reservas.",
     "image_error": (
@@ -43,7 +46,7 @@ FLASH = {
 
 
 def _is_provider():
-    return True
+    return request.env.user.has_group(GROUP)
 
 
 def _to_float(value):
@@ -76,7 +79,6 @@ class ProviderPortalHome(CustomerPortal):
         ["/my", "/my/home"], type="http", auth="user", website=True, readonly=True
     )
     def home(self, **kw):
-        _logger.info("Probando controlador!")
         if not _is_provider():
             return super().home(**kw)
         return ProviderPanel()._dashboard()
@@ -236,6 +238,113 @@ class ProviderPanel(http.Controller):
 
         request.env["pms.property.image"].sudo().create(image_values)
         return True
+
+    # -------------------------------------------------------------- afiliados
+    def _find_affiliable_client(self, email):
+        """Cliente del portal sin mutual que usa exactamente ese email."""
+        Users = request.env["res.users"].sudo()
+        domain = [
+            ("all_group_ids", "in", request.env.ref("base.group_portal").id),
+            ("all_group_ids", "not in", request.env.ref(GROUP).id),
+            ("partner_id.mutual_id", "=", False),
+        ]
+        # El login manda: a diferencia del email, el cliente no lo puede cambiar.
+        user = Users.search([("login", "=", email)] + domain) or Users.search(
+            [("partner_id.email_normalized", "=", email)] + domain
+        )
+        return user.partner_id if len(user) == 1 else None
+
+    def _render_affiliates(self, q="", email="", error=None):
+        domain = [("mutual_id", "=", request.env.user.commercial_partner_id.id)]
+        if q:
+            domain += ["|", ("name", "ilike", q), ("email", "ilike", q)]
+        return request.render(
+            "pms_website_portal.page_affiliates",
+            self._values(
+                "affiliates",
+                "Afiliados",
+                affiliates=request.env["res.partner"]
+                .sudo()
+                .search(domain, order="name"),
+                q=q,
+                email=email,
+                error=error,
+            ),
+        )
+
+    @http.route("/my/affiliates", type="http", auth="user", website=True)
+    def affiliates(self, q="", **kw):
+        if not _is_provider():
+            return request.not_found()
+        return self._render_affiliates(q=q.strip())
+
+    @http.route(
+        "/my/affiliates/add",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def affiliates_add(self, email="", **post):
+        if not _is_provider():
+            return request.not_found()
+        email = email.strip()
+        normalized = email_normalize(email)
+        if not normalized:
+            return self._render_affiliates(
+                email=email, error="Ingresá un email válido."
+            )
+        mutual = request.env.user.commercial_partner_id
+        partner = self._find_affiliable_client(normalized)
+        if not partner:
+            own = (
+                request.env["res.partner"]
+                .sudo()
+                .search_count(
+                    [
+                        ("mutual_id", "=", mutual.id),
+                        "|",
+                        ("email_normalized", "=", normalized),
+                        ("user_ids.login", "=", normalized),
+                    ]
+                )
+            )
+            # No se aclara si la cuenta existe pero pertenece a otra mutual.
+            return self._render_affiliates(
+                email=email,
+                error="Ese cliente ya está en tu lista de afiliados."
+                if own
+                else "No encontramos un cliente disponible para afiliar con ese "
+                "email. Revisá que esté bien escrito y que ya tenga cuenta en el "
+                "portal.",
+            )
+        partner.mutual_id = mutual
+        return self._redirect("/my/affiliates", "affiliated")
+
+    @http.route(
+        "/my/affiliates/<int:partner_id>/remove",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def affiliates_remove(self, partner_id, **post):
+        if not _is_provider():
+            return request.not_found()
+        partner = (
+            request.env["res.partner"]
+            .sudo()
+            .search(
+                [
+                    ("id", "=", partner_id),
+                    ("mutual_id", "=", request.env.user.commercial_partner_id.id),
+                ]
+            )
+        )
+        if not partner:
+            return request.not_found()
+        partner.mutual_id = False
+        return self._redirect("/my/affiliates", "unaffiliated")
 
     # -------------------------------------------------------------- dashboard
     def _dashboard(self):

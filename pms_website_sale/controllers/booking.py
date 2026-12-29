@@ -500,7 +500,7 @@ class PmsBooking(PmsWebsiteSale):
                     quote_values["adults"], quote_values["children"]
                 ),
                 "rooms": rooms,
-                "mutual": partner.sudo().parent_id,
+                "mutual": partner.sudo().mutual_id,
                 "form": form,
                 "errors": errors,
                 "booking_error": booking_error,
@@ -524,7 +524,9 @@ class PmsBookingShop(WebsiteSale):
             return super().shop_payment_confirmation(**post)
 
         transaction = order.get_portal_last_transaction()
-        if not order.amount_total or transaction.state in ("authorized", "done"):
+        if order.state == "cancel":
+            status = "cancelled"
+        elif not order.amount_total or transaction.state in ("authorized", "done"):
             status = "confirmed"
         elif transaction.state == "pending":
             status = "pending"
