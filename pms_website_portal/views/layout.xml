@@ -1,7 +1,7 @@
 <odoo>
     <!-- Layout del panel: sin cabecera ni pie del sitio, con menú lateral. -->
     <template id="layout" name="Panel del proveedor">
-        <t t-call="website.layout">
+        <t t-call="website.layout" no_footer="True">
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
             <t t-set="additional_title" t-value="ts_title or 'Panel'"/>

@@ -90,6 +90,8 @@ class TestProviderPortal(HttpCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("ts-app", r.text)
         self.assertIn('href="/my/offers/new"', r.text)
+        self.assertNotIn("amu-footer", r.text)
+        self.assertNotIn("amu-whatsapp", r.text)
         self.assertIn("Hotel A", r.text + self._get("/my/properties").text)
 
     def test_non_provider_keeps_default_portal(self):

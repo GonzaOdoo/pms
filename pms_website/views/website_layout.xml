@@ -1,13 +1,27 @@
 <odoo>
-    <!-- Único lugar donde se define el número de WhatsApp del sitio. -->
+    <!-- WhatsApp sin número por ahora. Al definirlo, cambiar la URL en estas dos
+         plantillas por https://wa.me/<número>. -->
     <template id="whatsapp_link" name="PMS WhatsApp link">
         <a
-            href="https://wa.me/5492617172939"
+            href="https://www.whatsapp.com/"
             target="_blank"
             rel="noopener noreferrer"
-            t-att-class="whatsapp_class"
-            t-att-aria-label="whatsapp_label"
         ><t t-out="0"/></a>
+    </template>
+
+    <template id="whatsapp_button" name="PMS WhatsApp floating button">
+        <a
+            class="amu-whatsapp"
+            href="https://www.whatsapp.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Escribinos por WhatsApp"
+        >
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 20.5l1.3-4.2A8.6 8.6 0 1 1 8 19.4z"/>
+                <path fill="#fff" stroke="none" d="M9.2 7.4c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.9 4.5 4 2.2.9 2.7.7 3.2.7.5 0 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5z"/>
+            </svg>
+        </a>
     </template>
 
     <template
@@ -55,14 +69,7 @@
                     </nav>
                 </div>
             </footer>
-            <t t-if="not no_footer" t-call="pms_website.whatsapp_link">
-                <t t-set="whatsapp_class" t-value="'amu-whatsapp'"/>
-                <t t-set="whatsapp_label" t-value="'Escribinos por WhatsApp'"/>
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3.5 20.5l1.3-4.2A8.6 8.6 0 1 1 8 19.4z"/>
-                    <path fill="#fff" stroke="none" d="M9.2 7.4c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.9 4.5 4 2.2.9 2.7.7 3.2.7.5 0 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.1l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5z"/>
-                </svg>
-            </t>
+            <t t-if="not no_footer" t-call="pms_website.whatsapp_button"/>
         </xpath>
     </template>
 </odoo>

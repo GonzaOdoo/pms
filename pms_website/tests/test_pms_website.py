@@ -549,21 +549,21 @@ class TestPmsWebsiteHttp(HttpCase):
         self.assertIn(b'data-occupancy-stepper="adults"', response.content)
         self.assertIn(b'name="adults"', response.content)
         self.assertIn(b'<footer id="bottom"', response.content)
-        self.assertIn(b"amu-whatsapp", response.content)
+        self.assertIn(b'class="amu-whatsapp"', response.content)
         self.assertEqual(response.content.count(b'class="amu-group-card"'), 5)
         for anchor in (b"destinos", b"como", b"faq", b"faq-cancelar", b"mutual"):
             self.assertIn(b'id="%s"' % anchor, response.content)
         self.assertIn(b'aria-labelledby="amu-destinations-title"', response.content)
         self.assertIn(b"/pms_website/static/img/ciudad.JPG", response.content)
         self.assertIn(b"El Calafate", response.content)
-        self.assertIn(b"/properties?city=Mar%20del%20Plata", response.content)
+        self.assertIn(b"/property?search=Mar%20del%20Plata", response.content)
 
     def test_homepage_header_shows_profile_for_logged_in_user(self):
         self.authenticate("pms_website_header_test", "pms_website_header_test")
         response = self.url_open("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'href="/my/account"', response.content)
+        self.assertIn(b'href="/my"', response.content)
         self.assertGreaterEqual(response.content.count(b"Pase AR Test User"), 2)
         self.assertNotIn(b'href="/web/login"', response.content)
 

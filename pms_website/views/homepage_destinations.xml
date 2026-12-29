@@ -15,7 +15,7 @@
                 <div id="dg" class="amu-destination-grid">
                     <a
                         class="amu-destination-card"
-                        href="/property?city=Mar%20del%20Plata"
+                        href="/property?search=Mar%20del%20Plata"
                     >
                         <div class="amu-destination-image">
                             <img
@@ -32,7 +32,7 @@
                     </a>
                     <a
                         class="amu-destination-card"
-                        href="/property?city=Bariloche"
+                        href="/property?search=Bariloche"
                     >
                         <div class="amu-destination-image">
                             <img
@@ -49,7 +49,7 @@
                     </a>
                     <a
                         class="amu-destination-card"
-                        href="/property?city=El%20Calafate"
+                        href="/property?search=El%20Calafate"
                     >
                         <div class="amu-destination-image">
                             <img
@@ -66,7 +66,7 @@
                     </a>
                     <a
                         class="amu-destination-card"
-                        href="/property?city=Mendoza"
+                        href="/property?search=Mendoza"
                     >
                         <div class="amu-destination-image">
                             <img
@@ -83,7 +83,7 @@
                     </a>
                     <a
                         class="amu-destination-card"
-                        href="/property?city=Buenos%20Aires"
+                        href="/property?search=Buenos%20Aires"
                     >
                         <div class="amu-destination-image">
                             <img
