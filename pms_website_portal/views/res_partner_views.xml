@@ -1,0 +1,103 @@
+<odoo>
+    <record id="view_partner_form_inherit_mutual" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.mutual</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="pms_base.view_partner_form_inherit_pms_base" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button
+                        name="action_grant_mutual_access"
+                        type="object"
+                        string="Dar acceso como mutual"
+                        class="btn-primary"
+                        groups="base.group_partner_manager"
+                        invisible="not id or not active or is_property or parent_id or mutual_id or mutual_access_state != 'none'"
+                        confirm="Se va a crear el usuario de la mutual y, si todavía no tiene acceso al portal, se le enviará la invitación por email. ¿Continuar?"
+                    />
+                    <button
+                        name="action_resend_mutual_invitation"
+                        type="object"
+                        string="Reenviar invitación"
+                        groups="base.group_partner_manager"
+                        invisible="mutual_access_state != 'invited'"
+                    />
+                    <button
+                        name="action_revoke_mutual_access"
+                        type="object"
+                        string="Quitar acceso"
+                        groups="base.group_partner_manager"
+                        invisible="mutual_access_state == 'none'"
+                        confirm="La mutual no va a poder ingresar más al sitio ni al panel. Sus propiedades y reservas se conservan. ¿Continuar?"
+                    />
+                </header>
+            </xpath>
+            <field name="mutual_id" position="after">
+                <field name="is_house_provider" invisible="is_property or parent_id" />
+                <field
+                    name="mutual_access_state"
+                    widget="badge"
+                    decoration-success="mutual_access_state == 'active'"
+                    decoration-warning="mutual_access_state == 'invited'"
+                    decoration-muted="mutual_access_state == 'none'"
+                    invisible="not is_house_provider"
+                />
+            </field>
+        </field>
+    </record>
+
+    <record id="view_mutual_list" model="ir.ui.view">
+        <field name="name">res.partner.mutual.list</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Mutuales">
+                <field name="name" />
+                <field name="vat" optional="show" />
+                <field name="email" />
+                <field name="phone" class="o_force_ltr" />
+                <field name="city" optional="show" />
+                <field
+                    name="mutual_access_state"
+                    widget="badge"
+                    decoration-success="mutual_access_state == 'active'"
+                    decoration-warning="mutual_access_state == 'invited'"
+                    decoration-muted="mutual_access_state == 'none'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_mutuals" model="ir.actions.act_window">
+        <field name="name">Mutuales</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter" />
+        <field
+            name="domain"
+        >[('is_house_provider', '=', True), ('parent_id', '=', False)]</field>
+        <field
+            name="context"
+        >{'default_is_company': True, 'default_is_house_provider': True}</field>
+        <field name="view_ids" eval="[
+            Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_mutual_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('base.view_partner_form')}),
+        ]" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Agregá la primera mutual</p>
+            <p>
+                Cargá sus datos y su email, y usá “Dar acceso como mutual” para
+                enviarle la invitación.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_mutuals"
+        name="Mutuales"
+        parent="contacts.menu_contacts"
+        action="action_mutuals"
+        sequence="3"
+    />
+</odoo>
