@@ -94,10 +94,19 @@ class TestProviderPortal(HttpCase):
         self.assertNotIn("amu-whatsapp", r.text)
         self.assertIn("Hotel A", r.text + self._get("/my/properties").text)
 
-    def test_non_provider_keeps_default_portal(self):
+    def test_non_provider_goes_to_profile(self):
         r = self._get("/my", login="cli")
         self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.url.endswith("/my/profile"))
+        self.assertIn("amu-profile", r.text)
         self.assertNotIn("ts-app", r.text)
+        self.assertNotIn("Panel mutual", r.text)
+
+    def test_provider_user_menu_links_to_panel(self):
+        r = self._get("/my/profile")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("amu-profile", r.text)
+        self.assertIn("Panel mutual", r.text)
 
     def test_isolation_between_mutuals(self):
         a, b = self.mutual["a"], self.mutual["b"]

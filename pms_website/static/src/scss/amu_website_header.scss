@@ -94,6 +94,13 @@
     color: #fff;
 }
 
+.amu-header-end {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+}
+
 .amu-header-social {
     display: flex;
     flex: 0 0 auto;
@@ -218,10 +225,6 @@
 
     .amu-header-nav {
         display: none;
-    }
-
-    .amu-header-social {
-        margin-left: auto;
     }
 
     .amu-header-burger {

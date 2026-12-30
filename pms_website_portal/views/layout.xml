@@ -36,8 +36,11 @@
                     </nav>
                     <div class="ts-side-foot">
                         <div class="ts-user" t-out="request.env.user.commercial_partner_id.name"/>
-                        <a href="/my/account">Mi cuenta</a>
-                        <a href="/web/session/logout?redirect=/">Salir</a>
+                        <a href="/my/profile">Mi perfil</a>
+                        <form method="post" action="/web/session/logout?redirect=/">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit">Cerrar sesión</button>
+                        </form>
                     </div>
                 </aside>
                 <main t-att-class="'ts-main ts-main-wizard' if ts_fullscreen else 'ts-main'">
@@ -50,6 +53,16 @@
                 </main>
             </div>
         </t>
+    </template>
+
+    <template id="user_menu" inherit_id="pms_website.user_menu" name="Panel mutual en el menú de usuario">
+        <xpath expr="//a[@href='/my/profile']" position="after">
+            <a
+                t-if="request.env.user.has_group('pms_website_portal.group_provider')"
+                class="dropdown-item"
+                href="/my"
+            >Panel mutual</a>
+        </xpath>
     </template>
 
     <!-- Pastilla de etapa de una reserva -->

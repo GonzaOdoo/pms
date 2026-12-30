@@ -9,7 +9,7 @@
     "website": "https://github.com/OCA/pms",
     "author": "Gray Matter Logic, Odoo Community Association (OCA)",
     "license": "AGPL-3",
-    "depends": ["pms_base", "website"],
+    "depends": ["pms_base", "portal", "website"],
     "demo": [
         "demo/pms_website_category.xml",
         "demo/pms_amenity.xml",
@@ -18,6 +18,8 @@
     "data": [
         "security/ir.access.csv",
         "data/rule.xml",
+        "views/user_menu.xml",
+        "views/user_profile.xml",
         "views/website_header.xml",
         "views/website_layout.xml",
         "views/homepage_destinations.xml",
@@ -44,6 +46,7 @@
             "pms_website/static/src/scss/amu_website_values.scss",
             "pms_website/static/src/scss/amu_website_sections.scss",
             "pms_website/static/src/scss/amu_website_footer.scss",
+            "pms_website/static/src/scss/amu_website_profile.scss",
             "pms_website/static/src/js/property_gallery.js",
         ],
     },

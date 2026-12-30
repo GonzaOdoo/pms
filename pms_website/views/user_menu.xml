@@ -1,0 +1,37 @@
+<odoo>
+    <!-- Foto del contacto o, si no tiene, la inicial de su nombre. -->
+    <template id="user_avatar" name="PMS user avatar">
+        <t t-set="avatar_partner" t-value="request.env.user.sudo().partner_id"/>
+        <span class="amu-avatar" aria-hidden="true">
+            <img
+                t-if="avatar_partner.image_256"
+                t-attf-src="/web/image/res.partner/#{avatar_partner.id}/image_256?unique=#{int(avatar_partner.write_date.timestamp() * 1000)}"
+                alt=""
+            />
+            <t t-else="" t-out="(avatar_partner.name or '?').strip()[:1].upper()"/>
+        </span>
+    </template>
+
+    <template id="user_menu" name="PMS user menu">
+        <div class="dropdown amu-user-menu">
+            <button
+                class="amu-user-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="Menú de usuario"
+            >
+                <t t-call="pms_website.user_avatar"/>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end amu-user-dropdown">
+                <div class="amu-user-name" t-out="request.env.user.name"/>
+                <a class="dropdown-item" href="/my/profile">Mi perfil</a>
+                <!-- Odoo 20 solo acepta el cierre de sesión por POST. -->
+                <form method="post" action="/web/session/logout?redirect=/">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button class="dropdown-item" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </div>
+    </template>
+</odoo>

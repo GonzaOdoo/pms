@@ -1,0 +1,41 @@
+<odoo>
+    <template id="user_profile" name="PMS user profile">
+        <t t-call="website.layout" additional_title.translate="Mi perfil">
+            <div id="wrap" class="amu-profile">
+                <h1>Mi perfil</h1>
+                <p t-if="saved" class="amu-profile-message" role="status">Cambios guardados</p>
+                <p t-if="error" class="amu-profile-message is-error" role="alert" t-out="error"/>
+                <form method="post" action="/my/profile" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="amu-profile-photo">
+                        <t t-call="pms_website.user_avatar"/>
+                        <div>
+                            <label for="amu-profile-image">Foto de perfil</label>
+                            <input
+                                id="amu-profile-image"
+                                class="form-control"
+                                type="file"
+                                name="image"
+                                accept="image/jpeg,image/png,image/webp"
+                                aria-describedby="amu-profile-image-help"
+                            />
+                            <small id="amu-profile-image-help">JPG, PNG o WebP de hasta 10 MB.</small>
+                        </div>
+                    </div>
+                    <label for="amu-profile-name">Nombre</label>
+                    <input
+                        id="amu-profile-name"
+                        class="form-control"
+                        type="text"
+                        name="name"
+                        t-att-value="name"
+                        autocomplete="name"
+                        maxlength="128"
+                        required="required"
+                    />
+                    <button class="amu-pill amu-pill-primary" type="submit">Guardar cambios</button>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

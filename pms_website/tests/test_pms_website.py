@@ -1,8 +1,10 @@
 # Copyright (c) 2022 Gray Matter Logic
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+import io
 from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
 
+from PIL import Image
 from werkzeug.exceptions import NotFound
 
 from odoo.exceptions import AccessError, UserError
@@ -563,9 +565,52 @@ class TestPmsWebsiteHttp(HttpCase):
         response = self.url_open("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'href="/my"', response.content)
-        self.assertGreaterEqual(response.content.count(b"Pase AR Test User"), 2)
+        self.assertIn(b'href="/my/profile"', response.content)
+        self.assertIn(b"Pase AR Test User", response.content)
+        self.assertIn("Cerrar sesión".encode(), response.content)
         self.assertNotIn(b'href="/web/login"', response.content)
+        self.assertNotIn(b"/image_256", response.content)
+
+    def _profile_user(self):
+        login = "pms_website_header_test"
+        self.authenticate(login, login)
+        return self.env["res.users"].search([("login", "=", login)])
+
+    def _post_profile(self, name, image=None):
+        return self.url_open(
+            "/my/profile",
+            data={"name": name, "csrf_token": self.csrf_token()},
+            files={"image": image} if image else None,
+        )
+
+    def test_profile_updates_name_and_image(self):
+        user = self._profile_user()
+        content = io.BytesIO()
+        Image.new("RGB", (40, 20), "red").save(content, "PNG")
+        response = self._post_profile(
+            " Nombre Nuevo ", ("foto.png", content.getvalue(), "image/png")
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Cambios guardados", response.content)
+        self.assertIn(b"/image_256", response.content)
+        user.partner_id.invalidate_recordset()
+        self.assertEqual(user.partner_id.name, "Nombre Nuevo")
+        self.assertTrue(user.partner_id.image_1920)
+
+    def test_profile_rejects_invalid_data(self):
+        user = self._profile_user()
+        self._post_profile("  ")
+        self._post_profile("Otro", ("foto.png", b"no es una imagen", "image/png"))
+        user.partner_id.invalidate_recordset()
+        self.assertEqual(user.partner_id.name, "Pase AR Test User")
+        self.assertFalse(user.partner_id.image_1920)
+
+    def test_logout_from_user_menu(self):
+        self._profile_user()
+        self.url_open(
+            "/web/session/logout?redirect=/", data={"csrf_token": self.csrf_token()}
+        )
+        self.assertIn(b'href="/web/login"', self.url_open("/").content)
 
     def test_property_page_public(self):
         response = self.url_open(self.property.website_url)

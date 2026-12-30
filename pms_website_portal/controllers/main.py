@@ -71,8 +71,7 @@ def _to_int(value):
 class ProviderPortalHome(CustomerPortal):
     """Reemplaza /my por el panel del proveedor.
 
-    Los usuarios portal que no son proveedores siguen viendo el portal
-    estándar. Para reemplazarlo para todos, quitar el chequeo `_is_provider`.
+    Los usuarios que no son proveedores van a "Mi perfil" (pms_website).
     """
 
     @http.route(
