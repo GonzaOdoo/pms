@@ -3,7 +3,7 @@
 {
     "name": "PMS - Website",
     "summary": "Publish properties on the website",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "development_status": "Beta",
     "category": "Generic Modules/Property Management System",
     "website": "https://github.com/OCA/pms",
@@ -33,6 +33,7 @@
         "views/property_detail_header.xml",
         "views/pms_property_template.xml",
         "views/pms_property.xml",
+        "views/pms_property_board.xml",
         "views/pms_amenity_views.xml",
         "views/pms_website_category_views.xml",
     ],

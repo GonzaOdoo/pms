@@ -2,13 +2,47 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import werkzeug.urls
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.tools.translate import html_translate
 
 
 class PmsProperty(models.Model):
     _name = "pms.property"
     _inherit = ["pms.property", "website.published.mixin", "website.multi.mixin"]
+
+    approval_state = fields.Selection(
+        [
+            ("pending", "Por aprobar"),
+            ("draft", "En carga"),
+            ("published", "Activas"),
+            ("paused", "Pausadas"),
+        ],
+        string="Estado de aprobación",
+        compute="_compute_approval_state",
+        store=True,
+        index=True,
+        # Muestra todas las columnas del tablero, en este orden.
+        group_expand=True,
+    )
+
+    @api.depends("setup_state", "is_published", "published_date")
+    def _compute_approval_state(self):
+        for pms_property in self:
+            if pms_property.setup_state != "ready":
+                pms_property.approval_state = "draft"
+            elif pms_property.is_published:
+                pms_property.approval_state = "published"
+            elif pms_property.published_date:
+                # Ya se aprobó alguna vez y después se despublicó.
+                pms_property.approval_state = "paused"
+            else:
+                pms_property.approval_state = "pending"
+
+    def action_approve(self):
+        self.check_access("write")
+        self.filtered(
+            lambda pms_property: pms_property.approval_state == "pending"
+        ).write({"is_published": True})
 
     def _compute_website_url(self):
         for pms_property in self:

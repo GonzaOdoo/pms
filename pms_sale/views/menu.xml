@@ -1,10 +1,9 @@
 <odoo>
-    <!-- Dashboard -->
     <menuitem
-        name="Reservations"
+        name="Reservations Timeline"
         id="menu_board_reservation"
         sequence="20"
-        parent="pms_base.menu_board"
+        parent="pms_base.menu_operations"
         action="action_board_reservation"
     />
 
