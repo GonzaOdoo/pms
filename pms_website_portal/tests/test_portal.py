@@ -94,6 +94,23 @@ class TestProviderPortal(HttpCase):
         self.assertNotIn("amu-whatsapp", r.text)
         self.assertIn("Hotel A", r.text + self._get("/my/properties").text)
 
+    def test_panel_pages_show_their_action_buttons(self):
+        for path, href in (
+            ("/my", "/my/offers/new"),
+            ("/my/offers", "/my/offers/new"),
+            ("/my/properties", "/my/properties/new"),
+            ("/my/accommodation-types", "/my/accommodation-types/new"),
+            ("/my/rooms", "/my/rooms/new"),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self._get(path).text.count(f'href="{href}"'), 1)
+        self.assertIn("Guardar y salir", self._get("/my/offers/new").text)
+        prop = self.mutual["a"]["prop"]
+        self.assertIn(
+            f'href="/my/offers/new?property_id={prop.id}"',
+            self._get(f"/my/offers?property_id={prop.id}").text,
+        )
+
     def test_non_provider_goes_to_profile(self):
         r = self._get("/my", login="cli")
         self.assertEqual(r.status_code, 200)

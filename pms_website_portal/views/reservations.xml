@@ -32,8 +32,8 @@
     </template>
 
     <template id="page_reservation" name="Panel: detalle de reserva">
+        <t t-set="ts_actions"><a href="/my/reservations" class="ts-btn ts-btn-ghost">Volver</a></t>
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions"><a href="/my/reservations" class="ts-btn ts-btn-ghost">Volver</a></t>
             <section class="ts-card">
                 <dl class="ts-dl">
                     <div><dt>Estado</dt><dd><t t-set="stage" t-value="res.stage_id"/><t t-call="pms_website_portal.stage_pill"/></dd></div>

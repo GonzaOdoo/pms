@@ -1,16 +1,6 @@
 <odoo>
     <template id="page_accommodation_types" name="Panel: tipos de alojamiento">
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions">
-                <a
-                    t-if="filter_property"
-                    t-attf-href="/my/accommodation-types/new?property_id=#{filter_property}"
-                    class="ts-btn"
-                >Nuevo tipo de alojamiento</a>
-                <a t-else="" href="/my/accommodation-types/new" class="ts-btn">
-                    Nuevo tipo de alojamiento
-                </a>
-            </t>
             <form class="ts-search" method="get" action="/my/accommodation-types">
                 <select name="property_id" onchange="this.form.submit()">
                     <option value="0">Todas las propiedades</option>
@@ -80,13 +70,13 @@
     </template>
 
     <template id="page_accommodation_type_form" name="Panel: nuevo tipo de alojamiento">
+        <t t-set="ts_actions">
+            <a
+                t-att-href="'/my/properties/%s/wizard/inventory' % property.id if return_wizard and property else '/my/accommodation-types'"
+                class="ts-btn ts-btn-ghost"
+            >Volver</a>
+        </t>
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions">
-                <a
-                    t-att-href="'/my/properties/%s/wizard/inventory' % property.id if return_wizard and property else '/my/accommodation-types'"
-                    class="ts-btn ts-btn-ghost"
-                >Volver</a>
-            </t>
             <form
                 class="ts-card ts-form"
                 method="post"

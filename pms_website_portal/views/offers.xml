@@ -1,14 +1,6 @@
 <odoo>
     <template id="page_offers" name="Panel: ofertas">
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions">
-                <a
-                    t-if="filter_property"
-                    t-attf-href="/my/offers/new?property_id=#{filter_property}"
-                    class="ts-btn"
-                >Nueva oferta</a>
-                <a t-else="" href="/my/offers/new" class="ts-btn">Nueva oferta</a>
-            </t>
             <form class="ts-search" method="get" action="/my/offers">
                 <select name="property_id" onchange="this.form.submit()">
                     <option value="0">Todas las propiedades</option>
@@ -20,6 +12,12 @@
                         t-out="p.name"
                     />
                 </select>
+                <a
+                    t-if="filter_property"
+                    t-attf-href="/my/offers/new?property_id=#{filter_property}"
+                    class="ts-btn"
+                >Nueva oferta</a>
+                <a t-else="" href="/my/offers/new" class="ts-btn">Nueva oferta</a>
             </form>
             <section class="ts-card">
                 <p t-if="not offers" class="ts-empty">Todavía no hay ofertas configuradas.</p>
@@ -97,10 +95,10 @@
     </template>
 
     <template id="page_offer_wizard" name="Asistente: nueva oferta">
+        <t t-set="ts_actions">
+            <a href="/my/offers" class="ts-btn ts-btn-ghost">Guardar y salir</a>
+        </t>
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions">
-                <a href="/my/offers" class="ts-btn ts-btn-ghost">Guardar y salir</a>
-            </t>
             <section class="ts-card ts-wizard">
                 <nav
                     class="ts-wizard-steps"
@@ -287,10 +285,10 @@
     </template>
 
     <template id="page_offer_form" name="Panel: formulario de oferta">
+        <t t-set="ts_actions">
+            <a href="/my/offers" class="ts-btn ts-btn-ghost">Volver</a>
+        </t>
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions">
-                <a href="/my/offers" class="ts-btn ts-btn-ghost">Volver</a>
-            </t>
             <form class="ts-card ts-form" method="post" action="/my/offers/save">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <input type="hidden" name="offer_id" t-att-value="offer.id if offer else 0"/>

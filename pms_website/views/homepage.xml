@@ -64,8 +64,8 @@
                                             placeholder="dd/mm/aaaa"
                                             aria-label="Fecha de entrada"
                                             aria-haspopup="dialog"
-                                            aria-expanded="false"
-                                            aria-controls="amu-home-date-picker"
+                                            readonly="readonly"
+                                            data-calendar="start"
                                         />
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <rect x="3" y="5" width="18" height="16" rx="2"/>
@@ -83,8 +83,8 @@
                                             placeholder="dd/mm/aaaa"
                                             aria-label="Fecha de salida"
                                             aria-haspopup="dialog"
-                                            aria-expanded="false"
-                                            aria-controls="amu-home-date-picker"
+                                            readonly="readonly"
+                                            data-calendar="end"
                                         />
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <rect x="3" y="5" width="18" height="16" rx="2"/>
@@ -92,37 +92,6 @@
                                         </svg>
                                     </span>
                                 </label>
-                            </div>
-                            <div
-                                id="amu-home-date-picker"
-                                class="amu-date-picker"
-                                data-date-picker=""
-                                role="dialog"
-                                aria-label="Seleccionar fechas"
-                                hidden="hidden"
-                            >
-                                <div class="amu-date-picker-header">
-                                    <button
-                                        type="button"
-                                        data-date-previous=""
-                                        aria-label="Mes anterior"
-                                    >‹</button>
-                                    <strong data-date-month=""/>
-                                    <button
-                                        type="button"
-                                        data-date-next=""
-                                        aria-label="Mes siguiente"
-                                    >›</button>
-                                </div>
-                                <p class="amu-date-picker-status" data-date-status=""/>
-                                <div class="amu-date-picker-weekdays" aria-hidden="true">
-                                    <span>Lu</span><span>Ma</span><span>Mi</span>
-                                    <span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
-                                </div>
-                                <div class="amu-date-picker-days" data-date-days=""/>
-                                <div class="amu-date-picker-footer">
-                                    <button type="button" data-date-clear="">Limpiar fechas</button>
-                                </div>
                             </div>
                         </div>
                         <div class="amu-search-field amu-search-guests">

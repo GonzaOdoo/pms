@@ -1,9 +1,9 @@
 <odoo>
     <template id="page_property_wizard_type" name="Asistente: tipo de alojamiento">
+        <t t-set="ts_actions">
+            <a href="/my/properties" class="ts-btn ts-btn-ghost">Volver</a>
+        </t>
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions">
-                <a href="/my/properties" class="ts-btn ts-btn-ghost">Volver</a>
-            </t>
             <section class="ts-card ts-wizard">
                 <h2>1. ¿Qué tipo de alojamiento vas a ofrecer?</h2>
                 <p class="ts-muted">
@@ -72,10 +72,10 @@
     </template>
 
     <template id="page_property_wizard_step" name="Asistente: configurar alojamiento">
+        <t t-set="ts_actions">
+            <a href="/my/properties" class="ts-btn ts-btn-ghost">Guardar y salir</a>
+        </t>
         <t t-call="pms_website_portal.layout">
-            <t t-set="ts_actions">
-                <a href="/my/properties" class="ts-btn ts-btn-ghost">Guardar y salir</a>
-            </t>
             <section class="ts-card ts-wizard">
                 <p class="ts-wizard-property">
                     <strong t-out="prop.name" />
