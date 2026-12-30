@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.pms_base.tests.common import PmsBaseCase
@@ -33,8 +33,45 @@ class TestPropertyBoard(PmsBaseCase):
         )
         self.assertEqual(
             [group["approval_state"] for group in groups],
-            ["pending", "draft", "published", "paused"],
+            ["pending", "rejected", "draft", "published", "paused"],
         )
+
+    def _reject(self, reason):
+        self.env["pms.property.reject"].create(
+            {"property_id": self.property.id, "reason": reason}
+        ).action_confirm()
+
+    def test_reject_notifies_owner_and_can_be_resubmitted(self):
+        prop = self.property
+        prop.write({"setup_state": "ready", "is_published": False})
+        with self.assertRaises(UserError):
+            self._reject("   ")
+
+        self._reject("Faltan fotos <b>del baño</b>")
+        self.assertEqual(prop.approval_state, "rejected")
+        message = prop.message_ids.filtered(lambda m: self.owner in m.partner_ids)
+        self.assertEqual(len(message), 1)
+        self.assertIn(self.owner, message.notified_partner_ids)
+        self.assertIn("Faltan fotos &lt;b&gt;", message.body)
+        # Ya rechazada: no se avisa dos veces.
+        with self.assertRaises(UserError):
+            self._reject("Otra vez")
+
+        prop._resubmit_for_approval(self.owner)
+        self.assertEqual(prop.approval_state, "pending")
+        self.assertFalse(prop.rejection_reason)
+
+        self._reject("Otro motivo")
+        prop.action_approve()
+        self.assertEqual(prop.approval_state, "published")
+        self.assertFalse(prop.rejection_reason)
+
+    def test_portal_user_cannot_reject(self):
+        user = new_test_user(self.env, login="portal", groups="base.group_portal")
+        with self.assertRaises(AccessError):
+            self.env["pms.property.reject"].with_user(user).create(
+                {"property_id": self.property.id, "reason": "No"}
+            )
 
     def test_portal_user_cannot_approve(self):
         user = new_test_user(self.env, login="portal", groups="base.group_portal")

@@ -1,5 +1,11 @@
 from odoo.tests import HttpCase, tagged
 
+# PNG de 1x1
+PIXEL = (
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAA"
+    "AABJRU5ErkJggg=="
+)
+
 
 @tagged("post_install", "-at_install")
 class TestProviderPortal(HttpCase):
@@ -689,3 +695,63 @@ class TestProviderPortal(HttpCase):
         )
         self.assertEqual(response.status_code, 404)
         self.assertFalse(self.client_user.partner_id.mutual_id)
+
+    def test_rejected_property_shows_reason_and_can_be_resubmitted(self):
+        prop = self.mutual["a"]["prop"]
+        self.assertIn("En revisión", self._get("/my/properties").text)
+        prop._reject("Faltan fotos del baño")
+
+        listing = self._get("/my/properties").text
+        self.assertIn("Rechazada", listing)
+        self.assertIn("Faltan fotos del baño", listing)
+        self.assertIn("Faltan fotos del baño", self._get(f"/my/properties/{prop.id}").text)
+
+        # Otra mutual no puede reenviarla.
+        url = f"/my/properties/{prop.id}/resubmit"
+        self.assertEqual(self._post(url, {}, login="op_b").status_code, 404)
+        self.assertEqual(prop.approval_state, "rejected")
+
+        self.assertEqual(self._post(url, {}).status_code, 303)
+        prop.invalidate_recordset()
+        self.assertEqual(prop.approval_state, "pending")
+        self.assertEqual(self._post(url, {}).status_code, 404)
+
+    def test_ownership_is_checked_even_with_broader_access(self):
+        """Otro grupo que dé acceso a todo no habilita a editar lo ajeno."""
+        a, b = self.mutual["a"], self.mutual["b"]
+        a["user"].group_ids += self.env.ref("pms_base.group_pms_manager")
+        prop, room, res = b["prop"], b["room"], b["res"]
+        image = self.env["pms.property.image"].create(
+            {"name": "Foto B", "property_id": prop.id, "image_1920": PIXEL}
+        )
+        stage = res.stage_id
+
+        for path in (
+            f"/my/properties/{prop.id}",
+            f"/my/rooms/{room.id}",
+            f"/my/reservations/{res.id}",
+        ):
+            self.assertEqual(self._get(path).status_code, 404, path)
+        for path, data in (
+            ("/my/properties/save", {"property_id": prop.id, "name": "Hackeado"}),
+            (f"/my/properties/{prop.id}/images/{image.id}/delete", {}),
+            (f"/my/reservations/{res.id}/cancel", {}),
+        ):
+            self.assertEqual(self._post(path, data).status_code, 404, path)
+        self._post(
+            "/my/rooms/save",
+            {
+                "room_id": room.id,
+                "name": "Hackeada",
+                "property_id": a["prop"].id,
+                "type_id": self.rtype.id,
+            },
+        )
+        self.env.invalidate_all()
+        self.assertEqual(prop.name, "Hotel B")
+        self.assertEqual(room.name, "Hab B1")
+        self.assertEqual(res.stage_id, stage)
+        self.assertTrue(image.exists())
+
+        # Lo propio se sigue pudiendo editar.
+        self.assertEqual(self._get(f"/my/properties/{a['prop'].id}").status_code, 200)

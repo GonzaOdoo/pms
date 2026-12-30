@@ -50,7 +50,19 @@
                                     groups="pms_base.group_pms_manager"
                                     confirm="La propiedad se va a publicar en el sitio. ¿Aprobarla?"
                                 >Aprobar</button>
+                                <button
+                                    name="action_open_reject_wizard"
+                                    type="object"
+                                    class="btn btn-secondary btn-sm ms-1"
+                                    groups="pms_base.group_pms_manager"
+                                >Rechazar</button>
                             </footer>
+                            <div
+                                t-if="record.approval_state.raw_value == 'rejected'"
+                                class="text-danger small"
+                            >
+                                <field name="rejection_reason" />
+                            </div>
                         </main>
                     </t>
                 </templates>
@@ -68,6 +80,11 @@
                     name="approval_pending"
                     string="Por aprobar"
                     domain="[('approval_state', '=', 'pending')]"
+                />
+                <filter
+                    name="approval_rejected"
+                    string="Rechazadas"
+                    domain="[('approval_state', '=', 'rejected')]"
                 />
                 <filter
                     name="approval_published"
@@ -96,9 +113,11 @@
                     name="approval_state"
                     widget="badge"
                     decoration-warning="approval_state == 'pending'"
+                    decoration-danger="approval_state == 'rejected'"
                     decoration-success="approval_state == 'published'"
                     decoration-muted="approval_state in ('draft', 'paused')"
                 />
+                <field name="rejection_reason" optional="hide" />
             </field>
         </field>
     </record>

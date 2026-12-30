@@ -11,11 +11,28 @@
                     string="Aprobar y publicar"
                     class="btn-primary"
                     groups="pms_base.group_pms_manager"
-                    invisible="approval_state != 'pending'"
+                    invisible="approval_state not in ('pending', 'rejected')"
                     confirm="La propiedad se va a publicar en el sitio. ¿Aprobarla?"
+                />
+                <button
+                    name="action_open_reject_wizard"
+                    type="object"
+                    string="Rechazar"
+                    groups="pms_base.group_pms_manager"
+                    invisible="approval_state != 'pending'"
                 />
                 <field name="approval_state" widget="statusbar" />
             </xpath>
+            <div name="button_box" position="before">
+                <div
+                    class="alert alert-danger"
+                    role="alert"
+                    invisible="approval_state != 'rejected'"
+                >
+                    <strong>Motivo del rechazo</strong>
+                    <field name="rejection_reason" readonly="1" />
+                </div>
+            </div>
             <div name="button_box" position="inside">
                 <field name="is_published" widget="website_redirect_button" />
             </div>

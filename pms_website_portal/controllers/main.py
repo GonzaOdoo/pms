@@ -34,6 +34,7 @@ FLASH = {
     "saved": "Cambios guardados",
     "created": "Registro creado",
     "completed": "La propiedad quedó configurada y lista para revisión.",
+    "resubmitted": "La propiedad se volvió a enviar para aprobación.",
     "affiliated": "Afiliado agregado",
     "unaffiliated": "El cliente ya no está afiliado",
     "error": "Revisá los datos: falta un campo obligatorio o hay un valor inválido",
@@ -96,14 +97,29 @@ class ProviderPanel(http.Controller):
         return values
 
     def _own(self, model, record_id, operation="read"):
-        """Devuelve el registro solo si ir.access deja al usuario operar
-        sobre él (el aislamiento entre mutuales lo da ir.access, no este código).
+        """Devuelve el registro solo si es de la mutual del usuario y además
+        ir.access lo deja operar sobre él.
+
+        La pertenencia se valida acá porque ir.access suma los permisos de todos
+        los grupos: con pms_website_sale, cualquier usuario del portal puede leer
+        todas las propiedades.
 
         Para pms.property se usa "read": al heredar de res.partner (_inherits),
         Odoo 20 exige también permiso de escritura sobre res.partner, que el
         proveedor no tiene. La lectura ya está limitada a sus propiedades."""
         record = request.env[model].browse(record_id).exists()
         if not record:
+            return None
+        owner_field = "owner_id" if model == "pms.property" else "property_id.owner_id"
+        mutual = request.env.user.commercial_partner_id
+        if (
+            not request.env[model]
+            .sudo()
+            .with_context(active_test=False)
+            .search_count(
+                [("id", "=", record.id), (owner_field, "child_of", mutual.id)]
+            )
+        ):
             return None
         try:
             record.check_access(operation)
@@ -712,9 +728,34 @@ class ProviderPanel(http.Controller):
                 "properties",
                 prop.name,
                 prop=prop,
+                rejection_reason=self._rejected_property(property_id)
+                .rejection_reason,
                 **self._address_form_values(prop),
             ),
         )
+
+    def _rejected_property(self, property_id):
+        """Propiedad rechazada de la mutual (con sudo), vacía si es de otra."""
+        return self._provider_properties().filtered(
+            lambda item: item.id == property_id
+            and item.approval_state == "rejected"
+        )
+
+    @http.route(
+        "/my/properties/<int:property_id>/resubmit",
+        type="http",
+        auth="user",
+        website=True,
+        methods=["POST"],
+    )
+    def property_resubmit(self, property_id, **post):
+        if not _is_provider():
+            return request.not_found()
+        prop = self._rejected_property(property_id)
+        if not prop:
+            return request.not_found()
+        prop._resubmit_for_approval(request.env.user.partner_id)
+        return self._redirect(f"/my/properties/{prop.id}", "resubmitted")
 
     @http.route(
         "/my/properties/states",

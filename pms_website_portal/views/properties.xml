@@ -10,7 +10,7 @@
                 <p t-if="not properties" class="ts-empty">No hay propiedades. Creá la primera con “Nueva propiedad”.</p>
                 <div t-else="" class="ts-table-wrap">
                     <table class="ts-table">
-                        <thead><tr><th>Nombre</th><th>Ciudad</th><th>Superficie</th><th>Habitaciones</th><th>Configuración</th><th>Acciones</th></tr></thead>
+                        <thead><tr><th>Nombre</th><th>Ciudad</th><th>Superficie</th><th>Habitaciones</th><th>Configuración</th><th>Estado de aprobación</th><th>Acciones</th></tr></thead>
                         <tbody>
                             <tr t-foreach="properties" t-as="p">
                                 <td><a t-attf-href="/my/properties/#{p.id}" t-out="p.name"/></td>
@@ -24,11 +24,22 @@
                                     >Borrador</span>
                                     <span t-else="" class="ts-pill ts-pill-ready">Lista</span>
                                 </td>
+                                <td>
+                                    <t t-if="p.approval_state == 'draft'">—</t>
+                                    <span t-elif="p.approval_state == 'pending'" class="ts-pill ts-pill-warning">En revisión</span>
+                                    <span t-elif="p.approval_state == 'published'" class="ts-pill ts-pill-ready">Aprobada</span>
+                                    <span t-elif="p.approval_state == 'paused'" class="ts-pill">Pausada</span>
+                                    <t t-elif="p.approval_state == 'rejected'">
+                                        <span class="ts-pill ts-pill-danger">Rechazada</span>
+                                        <div class="ts-rejection-reason ts-muted" t-out="p.rejection_reason"/>
+                                    </t>
+                                </td>
                                 <td class="ts-right">
                                     <a
                                         t-if="p.setup_state == 'draft'"
                                         t-attf-href="/my/properties/#{p.id}/wizard/#{p.setup_step or 'address'}"
                                     >Continuar configuración</a>
+                                    <a t-elif="p.approval_state == 'rejected'" t-attf-href="/my/properties/#{p.id}">Corregir</a>
                                     <a t-else="" t-attf-href="/my/rooms?property_id=#{p.id}">Ver habitaciones</a>
                                 </td>
                             </tr>
@@ -42,6 +53,15 @@
     <template id="page_property_form" name="Panel: ficha de propiedad">
         <t t-set="ts_actions"><a href="/my/properties" class="ts-btn ts-btn-ghost">Volver</a></t>
         <t t-call="pms_website_portal.layout">
+            <section t-if="rejection_reason" class="ts-card ts-rejection">
+                <h2>La propiedad necesita correcciones</h2>
+                <p class="ts-rejection-reason" t-out="rejection_reason"/>
+                <p class="ts-muted">Guardá los cambios y después volvé a enviarla para aprobación.</p>
+                <form method="post" t-attf-action="/my/properties/#{prop.id}/resubmit">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="ts-btn">Volver a enviar para aprobación</button>
+                </form>
+            </section>
             <form class="ts-card ts-form" method="post" enctype="multipart/form-data" action="/my/properties/save">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <input type="hidden" name="property_id" t-att-value="prop.id if prop else 0"/>

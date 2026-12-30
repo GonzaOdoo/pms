@@ -1,0 +1,34 @@
+<odoo>
+    <record id="view_pms_property_reject_form" model="ir.ui.view">
+        <field name="name">pms.property.reject.form</field>
+        <field name="model">pms.property.reject</field>
+        <field name="arch" type="xml">
+            <form string="Rechazar propiedad">
+                <div class="alert alert-warning" role="alert" invisible="owner_email">
+                    La mutual no tiene email cargado: va a ver el motivo en su panel,
+                    pero no va a recibir el correo.
+                </div>
+                <group>
+                    <field name="property_id" readonly="1" force_save="1" />
+                    <field name="owner_id" />
+                    <field name="owner_email" invisible="not owner_email" />
+                </group>
+                <group>
+                    <field
+                        name="reason"
+                        placeholder="Explicale a la mutual qué tiene que corregir. Este texto le llega por correo."
+                    />
+                </group>
+                <footer>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Rechazar y avisar"
+                        class="btn-primary"
+                    />
+                    <button special="cancel" string="Cancelar" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
