@@ -50,6 +50,38 @@
         </t>
     </template>
 
+    <template id="page_property_done" name="Panel: propiedad guardada">
+        <t t-call="pms_website_portal.layout">
+            <section t-attf-class="ts-card ts-done #{'ts-rejection' if prop.approval_state == 'rejected' else ''}" role="status">
+                <h2 t-out="prop.name"/>
+                <t t-if="prop.approval_state == 'rejected'">
+                    <p>Los cambios se guardaron, pero <strong>falta un paso</strong>: volvé a enviar la propiedad para que la revisemos.</p>
+                    <p class="ts-muted">Motivo del rechazo:</p>
+                    <p class="ts-rejection-reason" t-out="prop.rejection_reason"/>
+                </t>
+                <p t-elif="prop.approval_state == 'pending'">La propiedad está en revisión. Cuando la aprobemos, se va a publicar en el sitio.</p>
+                <p t-elif="prop.approval_state == 'published'">La propiedad está aprobada y publicada en el sitio.</p>
+                <p t-else="">La propiedad está pausada: por ahora no se muestra en el sitio.</p>
+                <div class="ts-done-actions">
+                    <form
+                        t-if="prop.approval_state == 'rejected'"
+                        method="post"
+                        t-attf-action="/my/properties/#{prop.id}/resubmit"
+                    >
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="ts-btn">Volver a enviar para aprobación</button>
+                    </form>
+                    <a
+                        href="/my"
+                        t-attf-class="ts-btn #{'ts-btn-ghost' if prop.approval_state == 'rejected' else ''}"
+                    >Volver al inicio</a>
+                    <a href="/my/properties" class="ts-btn ts-btn-ghost">Ver mis propiedades</a>
+                    <a t-attf-href="/my/properties/#{prop.id}">Seguir editando</a>
+                </div>
+            </section>
+        </t>
+    </template>
+
     <template id="page_property_form" name="Panel: ficha de propiedad">
         <t t-set="ts_actions"><a href="/my/properties" class="ts-btn ts-btn-ghost">Volver</a></t>
         <t t-call="pms_website_portal.layout">

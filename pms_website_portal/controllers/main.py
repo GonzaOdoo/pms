@@ -33,8 +33,6 @@ RESERVATION_ACTIONS = {
 FLASH = {
     "saved": "Cambios guardados",
     "created": "Registro creado",
-    "completed": "La propiedad quedó configurada y lista para revisión.",
-    "resubmitted": "La propiedad se volvió a enviar para aprobación.",
     "affiliated": "Afiliado agregado",
     "unaffiliated": "El cliente ya no está afiliado",
     "error": "Revisá los datos: falta un campo obligatorio o hay un valor inválido",
@@ -43,6 +41,13 @@ FLASH = {
         "Cargá hasta 10 imágenes JPG, PNG o WebP por vez, de máximo 10 MB "
         "cada una. La propiedad admite 20 imágenes."
     ),
+}
+
+# Títulos de la pantalla que se muestra al terminar de cargar o editar una propiedad.
+PROPERTY_DONE = {
+    "saved": "Guardado con éxito",
+    "completed": "Propiedad cargada con éxito",
+    "resubmitted": "Propiedad enviada para aprobación",
 }
 
 
@@ -713,7 +718,29 @@ class ProviderPanel(http.Controller):
         ):
             return request.redirect(self._wizard_path(prop, "rate"))
         prop.sudo().write({"setup_state": "ready"})
-        return request.redirect(f"/my/properties/{prop.id}?msg=completed")
+        return self._redirect_property_done(prop, "completed")
+
+    def _redirect_property_done(self, prop, result):
+        return request.redirect(f"/my/properties/{prop.id}/done?result={result}")
+
+    @http.route(
+        "/my/properties/<int:property_id>/done", type="http", auth="user", website=True
+    )
+    def property_done(self, property_id, result="saved", **kw):
+        """Confirmación sin formulario, para que quede claro que ya se guardó."""
+        prop = self._own("pms.property", property_id) if _is_provider() else None
+        if not prop:
+            return request.not_found()
+        if prop.setup_state == "draft":
+            return request.redirect(self._wizard_path(prop))
+        return request.render(
+            "pms_website_portal.page_property_done",
+            self._values(
+                "properties",
+                PROPERTY_DONE.get(result, PROPERTY_DONE["saved"]),
+                prop=prop.sudo(),
+            ),
+        )
 
     @http.route("/my/properties/<int:property_id>", type="http", auth="user", website=True)
     def property_edit(self, property_id, **kw):
@@ -755,7 +782,7 @@ class ProviderPanel(http.Controller):
         if not prop:
             return request.not_found()
         prop._resubmit_for_approval(request.env.user.partner_id)
-        return self._redirect(f"/my/properties/{prop.id}", "resubmitted")
+        return self._redirect_property_done(prop, "resubmitted")
 
     @http.route(
         "/my/properties/states",
@@ -848,7 +875,7 @@ class ProviderPanel(http.Controller):
             # Validado con el usuario; se escribe con sudo porque la
             # propiedad delega nombre y dirección en res.partner.
             prop.sudo().write(vals)
-            return self._redirect(f"/my/properties/{prop.id}", "saved")
+            return self._redirect_property_done(prop, "saved")
         return request.redirect("/my/properties/new")
 
     # ------------------------------------------------------------ habitaciones

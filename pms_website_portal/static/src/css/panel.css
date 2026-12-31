@@ -95,6 +95,8 @@
 .ts-pill-warning{--c:#bc7d21}
 .ts-pill-ready{--c:#2d5d52}
 .ts-pill-danger{--c:var(--ts-danger)}
+.ts-done-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.ts-done-actions form{margin:0}
 .ts-rejection{border-left:4px solid var(--ts-danger)}
 .ts-rejection-reason{white-space:pre-line;overflow-wrap:anywhere;max-width:60ch}
 

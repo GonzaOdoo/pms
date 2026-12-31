@@ -716,6 +716,35 @@ class TestProviderPortal(HttpCase):
         self.assertEqual(prop.approval_state, "pending")
         self.assertEqual(self._post(url, {}).status_code, 404)
 
+    def test_saving_a_property_shows_confirmation_instead_of_form(self):
+        prop = self.mutual["a"]["prop"]
+        done = f"/my/properties/{prop.id}/done"
+        values = {"property_id": prop.id, "name": "Hotel A", "max_nights": "30"}
+        form_marker = 'action="/my/properties/save"'
+        resubmit = f"/my/properties/{prop.id}/resubmit"
+
+        response = self._post("/my/properties/save", values)
+        self.assertTrue(response.headers["Location"].endswith(f"{done}?result=saved"))
+        page = self._get(f"{done}?result=saved").text
+        self.assertIn("Guardado con éxito", page)
+        self.assertIn("Volver al inicio", page)
+        self.assertNotIn(form_marker, page)
+        self.assertNotIn(resubmit, page)
+
+        # Rechazada: ofrece reenviarla, y después de reenviarla ya no.
+        prop._reject("Faltan fotos")
+        self._post("/my/properties/save", values)
+        self.assertIn(resubmit, self._get(f"{done}?result=saved").text)
+        response = self._post(resubmit, {})
+        self.assertTrue(
+            response.headers["Location"].endswith(f"{done}?result=resubmitted")
+        )
+        page = self._get(f"{done}?result=resubmitted").text
+        self.assertIn("Propiedad enviada para aprobación", page)
+        self.assertNotIn(resubmit, page)
+
+        self.assertEqual(self._get(done, login="op_b").status_code, 404)
+
     def test_ownership_is_checked_even_with_broader_access(self):
         """Otro grupo que dé acceso a todo no habilita a editar lo ajeno."""
         a, b = self.mutual["a"], self.mutual["b"]
