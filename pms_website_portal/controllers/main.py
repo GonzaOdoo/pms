@@ -931,6 +931,45 @@ class ProviderPanel(http.Controller):
         )
 
     @http.route(
+        "/my/accommodation-types/<int:type_id>",
+        type="http",
+        auth="user",
+        website=True,
+    )
+    def accommodation_type_edit(self, type_id, **kw):
+        accommodation_type = (
+            self._own("pms.accommodation.type", type_id) if _is_provider() else None
+        )
+        if not accommodation_type:
+            return request.not_found()
+        accommodation_type = accommodation_type.sudo()
+        prop = accommodation_type.property_id
+        return request.render(
+            "pms_website_portal.page_accommodation_type_form",
+            self._values(
+                "accommodation_types",
+                "Editar tipo de alojamiento",
+                accommodation_type=accommodation_type,
+                rate=self._accommodation_type_rates(accommodation_type)[:1],
+                property=prop,
+                properties=prop,
+                amenities=request.env["pms.amenity"].search(
+                    [("active", "=", True)], order="name"
+                ),
+                return_wizard=kw.get("return_wizard") == "1"
+                and prop.setup_state == "draft",
+            ),
+        )
+
+    def _accommodation_type_rates(self, accommodation_type):
+        return request.env["pms.property.reservation"].sudo().search(
+            [
+                ("property_id", "=", accommodation_type.property_id.id),
+                ("accommodation_type_id", "=", accommodation_type.id),
+            ]
+        )
+
+    @http.route(
         "/my/accommodation-types/save",
         type="http",
         auth="user",
@@ -940,10 +979,20 @@ class ProviderPanel(http.Controller):
     def accommodation_type_save(self, **post):
         if not _is_provider():
             return request.not_found()
-        prop_id = _to_int(post.get("property_id"))
-        prop = self._provider_properties().filtered(
-            lambda item: item.id == prop_id
-        )[:1]
+        type_id = _to_int(post.get("accommodation_type_id"))
+        accommodation_type = None
+        if type_id:
+            accommodation_type = self._own("pms.accommodation.type", type_id)
+            if not accommodation_type:
+                return request.not_found()
+            accommodation_type = accommodation_type.sudo()
+            # Un tipo existente no cambia de propiedad.
+            prop = accommodation_type.property_id
+        else:
+            prop_id = _to_int(post.get("property_id"))
+            prop = self._provider_properties().filtered(
+                lambda item: item.id == prop_id
+            )[:1]
         name = (post.get("name") or "").strip()
         capacity = _to_int(post.get("capacity"))
         bedroom_count = _to_int(post.get("bedroom_count"))
@@ -955,9 +1004,13 @@ class ProviderPanel(http.Controller):
         return_wizard = post.get("return_wizard") == "1"
         error_path = "/my/accommodation-types"
         if prop:
-            error_path = f"/my/accommodation-types/new?property_id={prop.id}"
+            error_path = (
+                f"/my/accommodation-types/{accommodation_type.id}"
+                if accommodation_type
+                else f"/my/accommodation-types/new?property_id={prop.id}"
+            )
             if return_wizard:
-                error_path += "&return_wizard=1"
+                error_path += f"{'&' if '?' in error_path else '?'}return_wizard=1"
         if (
             not prop
             or not name
@@ -971,7 +1024,8 @@ class ProviderPanel(http.Controller):
             or area < 0
             or (price_raw not in (None, "") and (price is None or price < 0))
             or (
-                prop.property_type == "hotel"
+                not accommodation_type
+                and prop.property_type == "hotel"
                 and (quantity is None or quantity < 1)
             )
             or (
@@ -983,8 +1037,18 @@ class ProviderPanel(http.Controller):
             )
         ):
             return self._redirect(error_path, "error")
-        if request.env["pms.accommodation.type"].sudo().search_count(
-            [("property_id", "=", prop.id), ("name", "=", name)]
+        # Los archivados también ocupan el nombre.
+        if (
+            request.env["pms.accommodation.type"]
+            .sudo()
+            .with_context(active_test=False)
+            .search_count(
+                [
+                    ("property_id", "=", prop.id),
+                    ("name", "=", name),
+                    ("id", "!=", type_id or 0),
+                ]
+            )
         ):
             return self._redirect(error_path, "error")
         product = False
@@ -1001,6 +1065,24 @@ class ProviderPanel(http.Controller):
         amenities = request.env["pms.amenity"].sudo().search(
             [("active", "=", True), ("id", "in", amenity_ids)]
         )
+        if accommodation_type:
+            return self._accommodation_type_update(
+                accommodation_type,
+                {
+                    "name": name,
+                    "capacity": capacity,
+                    "bedroom_count": bedroom_count,
+                    "bathroom_count": bathroom_count,
+                    "area": area,
+                    "price": price or 0.0,
+                    "has_custom_price": price is not None,
+                    "amenity_ids": [(6, 0, amenities.ids)],
+                },
+                product,
+                (post.get("reservation_name") or "").strip() or f"Tarifa {name}",
+                error_path,
+                return_wizard,
+            )
         room_type = False
         if prop.property_type == "hotel":
             room_type = request.env.ref(
@@ -1069,6 +1151,43 @@ class ProviderPanel(http.Controller):
             return request.redirect(self._wizard_path(prop, "inventory"))
         return self._redirect(
             f"/my/accommodation-types?property_id={prop.id}", "created"
+        )
+
+    def _accommodation_type_update(
+        self, accommodation_type, vals, product, rate_name, error_path, return_wizard
+    ):
+        """Guarda un tipo existente (con sudo y ya validado), su tarifa y sus
+        habitaciones."""
+        prop = accommodation_type.property_id
+        rates = self._accommodation_type_rates(accommodation_type)
+        if vals["has_custom_price"]:
+            rate_vals = {
+                "name": rate_name,
+                "product_id": product.id,
+                "property_id": prop.id,
+                "accommodation_type_id": accommodation_type.id,
+                "currency_id": accommodation_type.currency_id.id,
+                "price": vals["price"],
+            }
+            if rates:
+                rates[0].write(rate_vals)
+            else:
+                rates.create(rate_vals)
+        elif rates:
+            if request.env["pms.reservation"].sudo().search_count(
+                [("reservation_type_id", "in", rates.ids)]
+            ):
+                return self._redirect(error_path, "rate_in_use")
+            rates.unlink()
+        accommodation_type.write(vals)
+        # Las habitaciones heredan estos datos de su tipo, igual que al crearlas.
+        accommodation_type.with_context(active_test=False).room_ids.write(
+            {key: vals[key] for key in ("capacity", "area", "amenity_ids")}
+        )
+        if return_wizard:
+            return request.redirect(self._wizard_path(prop, "inventory"))
+        return self._redirect(
+            f"/my/accommodation-types?property_id={prop.id}", "saved"
         )
 
     # ---------------------------------------------------------------- ofertas

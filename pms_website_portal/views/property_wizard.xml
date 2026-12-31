@@ -380,7 +380,7 @@
                                     </td>
                                 </tr>
                                 <tr t-foreach="accommodation_types" t-as="item">
-                                    <td t-out="item.name" />
+                                    <td><a t-attf-href="/my/accommodation-types/#{item.id}?return_wizard=1" t-out="item.name" /></td>
                                     <td>
                                         <span t-out="item.capacity" /> huéspedes
                                     </td>

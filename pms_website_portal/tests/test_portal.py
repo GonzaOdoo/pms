@@ -716,6 +716,73 @@ class TestProviderPortal(HttpCase):
         self.assertEqual(prop.approval_state, "pending")
         self.assertEqual(self._post(url, {}).status_code, 404)
 
+    def test_accommodation_type_can_be_edited(self):
+        prop = self.mutual["a"]["prop"]
+        prop.property_type = "hotel"
+        Type = self.env["pms.accommodation.type"]
+        wifi = self.env["pms.amenity"].create({"name": "Wifi"})
+        Type.create({"name": "Doble", "property_id": prop.id, "capacity": 2})
+        suite = Type.create({"name": "Suite", "property_id": prop.id, "capacity": 2})
+        room = self.env["pms.room"].create(
+            {
+                "name": "Suite 1",
+                "property_id": prop.id,
+                "type_id": self.rtype.id,
+                "accommodation_type_id": suite.id,
+                "capacity": 2,
+            }
+        )
+        url = f"/my/accommodation-types/{suite.id}"
+        values = {
+            "accommodation_type_id": suite.id,
+            "name": "Suite familiar",
+            "capacity": "4",
+            "bedroom_count": "2",
+            "bathroom_count": "1",
+            "area": "45",
+            "amenity_ids": [str(wifi.id)],
+            "reservation_name": "Tarifa alta",
+            "price": "90",
+        }
+
+        self.assertIn(url, self._get("/my/accommodation-types").text)
+        self.assertIn('value="Suite"', self._get(url).text)
+        response = self._post("/my/accommodation-types/save", values)
+        self.assertIn("msg=saved", response.headers["Location"])
+        self.env.invalidate_all()
+        self.assertEqual((suite.name, suite.capacity), ("Suite familiar", 4))
+        self.assertEqual((room.name, room.capacity, room.area), ("Suite 1", 4, 45))
+        self.assertEqual(room.amenity_ids, wifi)
+        self.assertEqual(suite.room_ids, room)
+        rate = prop.reservation_ids.filtered(
+            lambda item: item.accommodation_type_id == suite
+        )
+        self.assertEqual((rate.name, rate.price), ("Tarifa alta", 90))
+
+        # Cambiar el precio actualiza la misma tarifa; vaciarlo la quita.
+        self._post("/my/accommodation-types/save", dict(values, price="100"))
+        self.env.invalidate_all()
+        self.assertEqual(rate.price, 100)
+        self._post("/my/accommodation-types/save", dict(values, price=""))
+        self.env.invalidate_all()
+        self.assertFalse(rate.exists())
+        self.assertFalse(suite.has_custom_price)
+
+        # Nombre repetido en la misma propiedad.
+        response = self._post(
+            "/my/accommodation-types/save", dict(values, name="Doble")
+        )
+        self.assertIn("msg=error", response.headers["Location"])
+
+        # Otra mutual no puede verlo ni modificarlo.
+        self.assertEqual(self._get(url, login="op_b").status_code, 404)
+        response = self._post(
+            "/my/accommodation-types/save", dict(values, name="X"), login="op_b"
+        )
+        self.assertEqual(response.status_code, 404)
+        self.env.invalidate_all()
+        self.assertEqual(suite.name, "Suite familiar")
+
     def test_saving_a_property_shows_confirmation_instead_of_form(self):
         prop = self.mutual["a"]["prop"]
         done = f"/my/properties/{prop.id}/done"

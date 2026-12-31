@@ -40,7 +40,7 @@
                         </thead>
                         <tbody>
                             <tr t-foreach="accommodation_types" t-as="item">
-                                <td t-out="item.name"/>
+                                <td><a t-attf-href="/my/accommodation-types/#{item.id}" t-out="item.name"/></td>
                                 <td t-out="item.property_id.name"/>
                                 <td t-out="item.capacity"/>
                                 <td>
@@ -57,6 +57,8 @@
                                     <span t-else="">Tarifa general</span>
                                 </td>
                                 <td class="ts-right">
+                                    <a t-attf-href="/my/accommodation-types/#{item.id}">Editar</a>
+                                    ·
                                     <a
                                         t-attf-href="/my/rooms/new?property_id=#{item.property_id.id}&amp;accommodation_type_id=#{item.id}"
                                     >Agregar habitación</a>
@@ -69,7 +71,7 @@
         </t>
     </template>
 
-    <template id="page_accommodation_type_form" name="Panel: nuevo tipo de alojamiento">
+    <template id="page_accommodation_type_form" name="Panel: ficha de tipo de alojamiento">
         <t t-set="ts_actions">
             <a
                 t-att-href="'/my/properties/%s/wizard/inventory' % property.id if return_wizard and property else '/my/accommodation-types'"
@@ -92,7 +94,16 @@
                     name="return_wizard"
                     t-att-value="'1' if return_wizard else '0'"
                 />
-                <label class="ts-wide">
+                <input
+                    t-if="accommodation_type"
+                    type="hidden"
+                    name="accommodation_type_id"
+                    t-att-value="accommodation_type.id"
+                />
+                <p t-if="accommodation_type" class="ts-wide">
+                    Propiedad: <strong t-out="property.name"/>
+                </p>
+                <label t-else="" class="ts-wide">
                     Propiedad
                     <select
                         name="property_id"
@@ -113,17 +124,34 @@
                 </label>
                 <label class="ts-wide">
                     Nombre del tipo
-                    <input name="name" required="required" maxlength="120"/>
+                    <input
+                        name="name"
+                        required="required"
+                        maxlength="120"
+                        t-att-value="accommodation_type.name if accommodation_type else ''"
+                    />
                 </label>
                 <label>
                     Capacidad máxima
-                    <input type="number" name="capacity" min="1" required="required"/>
+                    <input
+                        type="number"
+                        name="capacity"
+                        min="1"
+                        required="required"
+                        t-att-value="'%s' % accommodation_type.capacity if accommodation_type else ''"
+                    />
                 </label>
                 <label>
                     Superficie por habitación (m²)
-                    <input type="number" name="area" min="0" step="0.01" value="0"/>
+                    <input
+                        type="number"
+                        name="area"
+                        min="0"
+                        step="0.01"
+                        t-att-value="'%s' % accommodation_type.area if accommodation_type else '0'"
+                    />
                 </label>
-                <label t-if="property and property.property_type == 'hotel'">
+                <label t-if="not accommodation_type and property and property.property_type == 'hotel'">
                     Cantidad de habitaciones
                     <input
                         type="number"
@@ -138,11 +166,21 @@
                 </label>
                 <label>
                     Dormitorios
-                    <input type="number" name="bedroom_count" min="0" value="0"/>
+                    <input
+                        type="number"
+                        name="bedroom_count"
+                        min="0"
+                        t-att-value="'%s' % accommodation_type.bedroom_count if accommodation_type else '0'"
+                    />
                 </label>
                 <label>
                     Baños
-                    <input type="number" name="bathroom_count" min="0" value="0"/>
+                    <input
+                        type="number"
+                        name="bathroom_count"
+                        min="0"
+                        t-att-value="'%s' % accommodation_type.bathroom_count if accommodation_type else '0'"
+                    />
                 </label>
                 <fieldset class="ts-wide ts-amenities">
                     <legend>Servicios incluidos en este tipo</legend>
@@ -151,6 +189,7 @@
                             type="checkbox"
                             name="amenity_ids"
                             t-att-value="amenity.id"
+                            t-att-checked="accommodation_type and amenity.id in accommodation_type.amenity_ids.ids"
                         />
                         <span t-out="amenity.name"/>
                     </label>
@@ -158,21 +197,35 @@
                         No hay servicios configurados para seleccionar.
                     </p>
                 </fieldset>
+                <p t-if="accommodation_type and accommodation_type.room_count" class="ts-wide ts-muted">
+                    La capacidad, la superficie y los servicios también se van a
+                    actualizar en las habitaciones de este tipo.
+                </p>
                 <h2 class="ts-wide">Tarifa propia (opcional)</h2>
                 <p class="ts-wide ts-muted">
                     Si dejas el precio vacío, se aplicará una tarifa general disponible.
                 </p>
                 <label>
                     Nombre de tarifa
-                    <input name="reservation_name" value="Tarifa estándar"/>
+                    <input
+                        name="reservation_name"
+                        t-att-value="rate.name if accommodation_type and rate else 'Tarifa estándar'"
+                    />
                 </label>
                 <label>
                     Precio por noche
-                    <input type="number" name="price" min="0" step="0.01"/>
+                    <input
+                        type="number"
+                        name="price"
+                        min="0"
+                        step="0.01"
+                        t-att-value="'%s' % accommodation_type.price if accommodation_type and accommodation_type.has_custom_price else ''"
+                    />
                 </label>
                 <div class="ts-wide ts-form-actions">
                     <button type="submit" class="ts-btn">
-                        <t t-if="property and property.property_type == 'hotel'">
+                        <t t-if="accommodation_type">Guardar cambios</t>
+                        <t t-elif="property and property.property_type == 'hotel'">
                             Crear tipo y habitaciones
                         </t>
                         <t t-else="">Crear tipo</t>
