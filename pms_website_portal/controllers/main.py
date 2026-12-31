@@ -1554,7 +1554,6 @@ class ProviderPanel(http.Controller):
     def room_new(self, **kw):
         if not _is_provider():
             return request.not_found()
-        env = request.env
         properties = self._provider_properties()
         property_id = _to_int(kw.get("property_id"))
         prop = properties.filtered(lambda item: item.id == property_id)[:1]
@@ -1570,7 +1569,6 @@ class ProviderPanel(http.Controller):
             self._values(
                 "rooms", "Nueva habitación", room=None,
                 properties=properties,
-                room_types=env["pms.room.type"].search([]),
                 accommodation_types=accommodation_types,
                 selected_accommodation_type=selected_type,
                 property=prop,
@@ -1589,7 +1587,6 @@ class ProviderPanel(http.Controller):
             self._values(
                 "rooms", room.name, room=room,
                 properties=properties,
-                room_types=env["pms.room.type"].search([]),
                 accommodation_types=env["pms.accommodation.type"].sudo().search(
                     [("property_id", "=", room.property_id.id)]
                 ),
@@ -1603,14 +1600,12 @@ class ProviderPanel(http.Controller):
             return request.not_found()
         name = (post.get("name") or "").strip()
         prop = self._own("pms.property", _to_int(post.get("property_id")))
-        room_type = request.env["pms.room.type"].browse(_to_int(post.get("type_id"))).exists()
         accommodation_type = request.env["pms.accommodation.type"].sudo().browse(
             _to_int(post.get("accommodation_type_id"))
         ).exists()
         if (
             not name
             or not prop
-            or not room_type
             or (
                 accommodation_type
                 and accommodation_type.property_id != prop
@@ -1621,7 +1616,6 @@ class ProviderPanel(http.Controller):
         vals = {
             "name": name,
             "property_id": prop.id,
-            "type_id": room_type.id,
             "accommodation_type_id": accommodation_type.id or False,
             "capacity": accommodation_type.capacity
             if accommodation_type
@@ -1644,6 +1638,13 @@ class ProviderPanel(http.Controller):
                 return request.not_found()
             room.sudo().write(vals)
             return self._redirect(f"/my/rooms/{room.id}", "saved")
+        # El tipo de espacio es obligatorio en el modelo, pero el panel no lo pide.
+        room_type = request.env.ref(
+            "pms_base.pms_room_type_bed", raise_if_not_found=False
+        )
+        if not room_type:
+            return self._redirect("/my/rooms", "error")
+        vals["type_id"] = room_type.id
         room = request.env["pms.room"].sudo().create(vals)
         return self._redirect(f"/my/rooms/{room.id}", "created")
 

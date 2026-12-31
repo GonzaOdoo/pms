@@ -22,7 +22,7 @@
                             <tr t-foreach="rooms" t-as="r">
                                 <td><a t-attf-href="/my/rooms/#{r.id}" t-out="r.name"/></td>
                                 <td t-out="r.property_id.name"/>
-                                <td t-out="r.accommodation_type_id.name or r.type_id.name or '—'"/>
+                                <td t-out="r.accommodation_type_id.name or '—'"/>
                                 <td t-out="r.capacity or '—'"/>
                                 <td><t t-if="r.area"><t t-out="r.area"/> m²</t><t t-else="">—</t></td>
                             </tr>
@@ -73,11 +73,6 @@
                     La capacidad, superficie y servicios de la habitación se heredan
                     del tipo de alojamiento seleccionado.
                 </p>
-                <label>Tipo de espacio
-                    <select name="type_id" required="required">
-                        <option t-foreach="room_types" t-as="t" t-att-value="t.id" t-att-selected="room and room.type_id == t" t-out="t.name"/>
-                    </select>
-                </label>
                 <label t-if="not property or property.property_type != 'hotel'">Capacidad (personas)<input name="capacity" type="number" min="0" t-att-value="room.capacity if room else ''"/></label>
                 <label t-if="not property or property.property_type != 'hotel'">Superficie (m²)<input name="area" inputmode="decimal" t-att-value="room.area if room else ''"/></label>
                 <div class="ts-wide ts-form-actions"><button type="submit" class="ts-btn">Guardar</button></div>

@@ -2,7 +2,7 @@
     "name": "Turismo Social - Panel del proveedor",
     "summary": "Panel propio para que cada mutual administre propiedades, "
     "habitaciones y reservas desde el portal",
-    "version": "20.0.1.4.0",
+    "version": "20.0.1.4.1",
     "category": "Website",
     "author": "Recydes",
     "license": "AGPL-3",

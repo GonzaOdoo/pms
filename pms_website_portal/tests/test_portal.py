@@ -418,16 +418,38 @@ class TestProviderPortal(HttpCase):
         r = self._post("/my/properties/save", {"property_id": b["prop"].id, "name": "Hackeado"})
         self.assertEqual(r.status_code, 404)
         self.assertEqual(b["prop"].name, "Hotel B")
-        r = self._post("/my/rooms/save", {"name": "Intrusa", "property_id": b["prop"].id, "type_id": self.rtype.id})
+        r = self._post("/my/rooms/save", {"name": "Intrusa", "property_id": b["prop"].id})
         self.assertEqual(r.headers["Location"].split("?")[0].rsplit("/", 1)[-1], "rooms")
         self.assertFalse(self.env["pms.room"].search([("name", "=", "Intrusa")]))
 
     def test_room_create(self):
         a = self.mutual["a"]
-        r = self._post("/my/rooms/save", {"name": "Suite", "property_id": a["prop"].id, "type_id": self.rtype.id, "capacity": "4"})
+        r = self._post("/my/rooms/save", {"name": "Suite", "property_id": a["prop"].id, "capacity": "4"})
         self.assertEqual(r.status_code, 303)
         room = self.env["pms.room"].search([("name", "=", "Suite")])
         self.assertEqual((room.property_id, room.capacity), (a["prop"], 4))
+        self.assertEqual(room.type_id, self.env.ref("pms_base.pms_room_type_bed"))
+
+    def test_room_form_hides_space_type_and_edit_keeps_it(self):
+        a = self.mutual["a"]
+        room = self.env["pms.room"].search([("property_id", "=", a["prop"].id)], limit=1)
+        space_type = self.env["pms.room.type"].create({"name": "Espacio especial"})
+        room.type_id = space_type
+        for path in ("/my/rooms/new", f"/my/rooms/{room.id}"):
+            response = self._get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn('name="type_id"', response.text)
+        self._post(
+            "/my/rooms/save",
+            {
+                "room_id": room.id,
+                "name": "Renombrada",
+                "property_id": a["prop"].id,
+                "capacity": "3",
+            },
+        )
+        self.env.invalidate_all()
+        self.assertEqual((room.name, room.type_id), ("Renombrada", space_type))
 
     def test_room_and_accommodation_type_create_links_preserve_property_filter(self):
         prop = self.mutual["a"]["prop"]
@@ -840,7 +862,6 @@ class TestProviderPortal(HttpCase):
                 "room_id": room.id,
                 "name": "Hackeada",
                 "property_id": a["prop"].id,
-                "type_id": self.rtype.id,
             },
         )
         self.env.invalidate_all()
