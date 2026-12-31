@@ -1,6 +1,7 @@
 # Copyright (c) 2021 Gray Matter Logic
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-import werkzeug.urls
+from urllib.parse import urlencode
+
 from markupsafe import Markup
 
 from odoo import api, fields, models
@@ -130,17 +131,17 @@ class PmsProperty(models.Model):
                     f"/property/{self.env['ir.http']._slug(pms_property)}"
                 )
 
-    def google_map_link(self):
-        property_partner = self.sudo().partner_id
-        property_partner.geo_localize()
-        params = {
-            "q": (
-                f"{property_partner.partner_latitude}"
-                f", {property_partner.partner_longitude}"
-            ),
-            "z": 10,
-        }
-        return "https://maps.google.com/maps?" + werkzeug.urls.url_encode(params)
+    def google_map_link(self, embed=False):
+        """Google Maps on the address of the property, False without an address."""
+        partner = self.sudo().partner_id
+        parts = [partner.street, partner.city, partner.state_id.name]
+        if not any(parts):
+            return False
+        parts.append(partner.country_id.name)
+        params = {"q": ", ".join(part for part in parts if part)}
+        if embed:
+            params.update({"z": 15 if partner.street else 12, "output": "embed"})
+        return "https://maps.google.com/maps?" + urlencode(params)
 
     property_category_ids = fields.Many2many(
         string="Categories",

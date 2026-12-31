@@ -4,8 +4,9 @@ import json
 import math
 import re
 from datetime import datetime
+from urllib.parse import urlencode
 
-from odoo import _, http
+from odoo import _, fields, http
 from odoo.fields import Domain
 from odoo.http import request
 
@@ -80,6 +81,14 @@ class PropertyTableCompute:
         return rows
 
 
+PROPERTY_SORTS = [
+    ("price_asc", "Menor precio"),
+    ("price_desc", "Mayor precio"),
+    ("newest", "Más nuevos"),
+    ("name", "Nombre (A-Z)"),
+]
+
+
 class WebsiteSale(WebsiteSale):
     @staticmethod
     def _parse_search_date(value):
@@ -89,6 +98,129 @@ class WebsiteSale(WebsiteSale):
             except ValueError:
                 continue
         return None
+
+    def _get_available_hotel_types(
+        self, property_rec, guest_count, requested_rooms, start, stop
+    ):
+        """Room types of a hotel that can host the searched stay."""
+        Reservation = request.env["pms.reservation"].sudo()
+        available_types = request.env["pms.accommodation.type"].sudo()
+        for accommodation_type in property_rec.accommodation_type_ids.filtered(
+            lambda item: item.active
+            and (
+                not item.capacity
+                or item.capacity >= math.ceil(guest_count / requested_rooms)
+            )
+        ):
+            available_room_count = request.env["pms.room"].sudo().search_count(
+                [
+                    ("property_id", "=", property_rec.id),
+                    ("accommodation_type_id", "=", accommodation_type.id),
+                    ("active", "=", True),
+                ]
+            )
+            if start:
+                if not Reservation.is_accommodation_type_available(
+                    property_rec.id, accommodation_type.id, start, stop
+                ):
+                    continue
+                available_room_count -= Reservation.search_count(
+                    Reservation._get_active_overlap_domain(
+                        property_rec.id, start, stop
+                    )
+                    + [("accommodation_type_id", "=", accommodation_type.id)]
+                )
+            if available_room_count >= requested_rooms:
+                available_types |= accommodation_type
+        return available_types
+
+    def _get_property_search_quote(
+        self, property_rec, guest_count, requested_rooms, start, stop, amenity_ids
+    ):
+        """Cheapest price of a property for the search, taxes included.
+
+        It is the whole stay when there are dates, one night otherwise.
+        """
+        pricing = PmsWebsiteSale()
+        if property_rec.property_type == "hotel":
+            options = pricing._get_hotel_room_options(property_rec)
+            available_types = self._get_available_hotel_types(
+                property_rec, guest_count, requested_rooms, start, stop
+            )
+            if available_types:
+                options = [
+                    option
+                    for option in options
+                    if option["accommodation_type"] in available_types
+                ]
+            if amenity_ids:
+                # The search accepts amenities of the property or of its rooms.
+                options = [
+                    option
+                    for option in options
+                    if set(amenity_ids)
+                    <= set(
+                        (
+                            property_rec.amenity_ids
+                            | option["accommodation_type"].amenity_ids
+                            | option["accommodation_type"].room_ids.amenity_ids
+                        ).ids
+                    )
+                ] or options
+            rates = [
+                (option["offer"], option["price"], option["currency"])
+                for option in options
+            ]
+        else:
+            requested_rooms = 1
+            rates = [
+                (item["offer"], item["offer"].price, item["offer"].currency_id)
+                for item in pricing._effective_reservation_types(property_rec)
+            ]
+
+        company = request.env.company
+        nights = (stop - start).days if start and stop else 0
+        today = fields.Date.context_today(request.env.user)
+        quotes = []
+        for offer, price, currency in rates:
+            if not price:
+                continue
+            currency = currency or company.currency_id
+            total = pricing._get_taxed_total(
+                offer, price, currency, requested_rooms * (nights or 1)
+            )
+            quotes.append(
+                {
+                    "price": total,
+                    "currency": currency,
+                    "nights": nights,
+                    # Rates may use different currencies.
+                    "sort_price": currency._convert(
+                        total, company.currency_id, company, today
+                    ),
+                }
+            )
+        if not quotes:
+            return None
+        quote = min(quotes, key=lambda item: item["sort_price"])
+        quote["is_from"] = len({item["sort_price"] for item in quotes}) > 1
+        return quote
+
+    def _sort_properties(self, properties, sort, get_quote):
+        if sort == "newest":
+            return properties.sorted(
+                lambda item: (item.create_date, item.id), reverse=True
+            )
+        if sort == "name":
+            return properties.sorted(lambda item: (item.name or "").casefold())
+        sign = -1 if sort == "price_desc" else 1
+
+        def price_key(property_rec):
+            quote = get_quote(property_rec)
+            # Properties without a price always go last.
+            return (not quote, sign * quote["sort_price"] if quote else 0)
+
+        return properties.sorted(price_key)
 
     def _get_property_search_domain(self, search, category, guest, args):
         domain = []
@@ -250,41 +382,11 @@ class WebsiteSale(WebsiteSale):
         available_property_ids = []
         for property_rec in properties:
             if property_rec.property_type == "hotel":
-                accommodation_types = property_rec.accommodation_type_ids.filtered(
-                    lambda accommodation_type: accommodation_type.active
-                    and (
-                        not accommodation_type.capacity
-                        or accommodation_type.capacity
-                        >= math.ceil(guest_count / requested_rooms)
+                is_available = bool(
+                    self._get_available_hotel_types(
+                        property_rec, guest_count, requested_rooms, start, stop
                     )
                 )
-                is_available = False
-                for accommodation_type in accommodation_types:
-                    room_domain = [
-                        ("property_id", "=", property_rec.id),
-                        ("accommodation_type_id", "=", accommodation_type.id),
-                        ("active", "=", True),
-                    ]
-                    physical_room_count = request.env["pms.room"].sudo().search_count(
-                        room_domain
-                    )
-                    available_room_count = physical_room_count
-                    if start:
-                        if not Reservation.is_accommodation_type_available(
-                            property_rec.id,
-                            accommodation_type.id,
-                            start,
-                            stop,
-                        ):
-                            continue
-                        booking_domain = Reservation._get_active_overlap_domain(
-                            property_rec.id, start, stop
-                        ) + [("accommodation_type_id", "=", accommodation_type.id)]
-                        booked_count = Reservation.search_count(booking_domain)
-                        available_room_count -= booked_count
-                    if available_room_count >= requested_rooms:
-                        is_available = True
-                        break
             elif property_rec.accommodation_type_ids:
                 accommodation_types = property_rec.accommodation_type_ids.filtered(
                     lambda accommodation_type: accommodation_type.active
@@ -497,9 +599,6 @@ class WebsiteSale(WebsiteSale):
             scope=7,
             url_args=url_args,
         )
-        offset = pager["offset"]
-        properties = search_property[offset : offset + ppg]
-
         layout_mode = "grid"
 
         values = self._update_property_values(Property=Property, post=post)
@@ -576,6 +675,50 @@ class WebsiteSale(WebsiteSale):
             "true",
             "on",
         )
+        # Reviews are not recorded yet, so they are not offered as a criterion.
+        sort = post.get("sort")
+        if sort not in dict(PROPERTY_SORTS):
+            sort = PROPERTY_SORTS[0][0]
+        quote_start = self._parse_search_date(search_date_start or "")
+        quote_stop = self._parse_search_date(search_date_end or "")
+        required_amenity_ids = list(selected_amenity_ids)
+        if pets_required:
+            required_amenity_ids.append(
+                request.env.ref("pms_base.pms_amenity_pets_allowed").id
+            )
+        if work_required:
+            required_amenity_ids.append(
+                request.env.ref("pms_base.pms_amenity_dedicated_workspace").id
+            )
+        property_quotes = {}
+
+        def get_quote(property_rec):
+            if property_rec.id not in property_quotes:
+                property_quotes[property_rec.id] = self._get_property_search_quote(
+                    property_rec,
+                    adults_for_form + children_for_form,
+                    rooms_for_form,
+                    quote_start,
+                    quote_stop,
+                    required_amenity_ids,
+                )
+            return property_quotes[property_rec.id]
+
+        offset = pager["offset"]
+        properties = self._sort_properties(search_property, sort, get_quote)[
+            offset : offset + ppg
+        ]
+        for property_rec in properties:
+            get_quote(property_rec)
+        # The header map shows the searched destination; each card, its address.
+        destination = (search or post.get("location_city") or "").strip()
+        destination_map_url = False
+        if destination:
+            country = properties[:1].country_id.name
+            query = f"{destination}, {country}" if country else destination
+            destination_map_url = "https://maps.google.com/maps?" + urlencode(
+                {"q": query}
+            )
         # properties
         values.update(
             {
@@ -615,6 +758,10 @@ class WebsiteSale(WebsiteSale):
                 "pager": pager,
                 "pricelist": pricelist,
                 "properties": properties,
+                "property_quotes": property_quotes,
+                "property_sorts": PROPERTY_SORTS,
+                "destination_map_url": destination_map_url,
+                "selected_sort": sort,
                 "search_count": product_count,  # common for all searchbox
                 "bins": PropertyTableCompute().process(properties, ppg, ppr),
                 "ppg": ppg,
@@ -630,6 +777,20 @@ class WebsiteSale(WebsiteSale):
 
 
 class PmsWebsiteSale(PmsPropertyWebsite):
+    def _get_taxed_total(self, offer, price, currency, quantity):
+        """Amount the customer pays, computed the way the order lines will be."""
+        product = offer.product_id
+        taxes = request.fiscal_position.map_tax(
+            product.taxes_id._filter_taxes_by_company(request.env.company)
+        )
+        return taxes.compute_all(
+            price,
+            currency=currency,
+            quantity=quantity,
+            product=product,
+            partner=request.env.user.partner_id,
+        )["total_included"]
+
     def _effective_reservation_types(self, property_rec):
         Offer = request.env["pms.property.reservation"].sudo()
         property_scope = [("property_id", "in", [False, property_rec.id])]

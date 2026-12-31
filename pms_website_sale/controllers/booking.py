@@ -221,21 +221,12 @@ class PmsBooking(PmsWebsiteSale):
     def _get_quote_amounts(self, units, nights):
         """Price the stay the way the order lines will be."""
         currency = units[0]["currency"] or request.env.company.currency_id
-        partner = request.env.user.partner_id
         groups = {}
         total = 0.0
         for unit in units:
-            product = unit["offer"].product_id
-            taxes = request.fiscal_position.map_tax(
-                product.taxes_id._filter_taxes_by_company(request.env.company)
+            total += self._get_taxed_total(
+                unit["offer"], unit["price"], currency, nights
             )
-            total += taxes.compute_all(
-                unit["price"],
-                currency=currency,
-                quantity=nights,
-                product=product,
-                partner=partner,
-            )["total_included"]
             group = groups.setdefault(
                 (unit["accommodation_type_id"], unit["offer"].id),
                 {"unit": unit, "quantity": 0},

@@ -107,6 +107,13 @@ import {createCalendar, fromIso, toIso} from "@pms_website_sale/js/booking_calen
             });
         }
 
+        const sortSelect = document.querySelector("[data-results-sort]");
+        if (sortSelect) {
+            sortSelect.addEventListener("change", () => {
+                sortSelect.form.requestSubmit();
+            });
+        }
+
         document.querySelectorAll("[data-remove-filter]").forEach((button) => {
             button.addEventListener("click", () => {
                 const url = new URL(window.location.href);
@@ -145,6 +152,36 @@ import {createCalendar, fromIso, toIso} from "@pms_website_sale/js/booking_calen
             const countFor = (name) =>
                 occupancy.querySelector(`[data-occupancy-count="${name}"]`);
 
+            // Only the results page has the "¿Con quién vas?" shortcuts.
+            const travelButtons = occupancy.closest("#amu-results-search")
+                ? [...document.querySelectorAll("[data-travel-type]")]
+                : [];
+
+            function travelType(adults, children) {
+                if (children > 0) {
+                    return "fam";
+                }
+                const work = occupancy.querySelector(
+                    '[data-occupancy-toggle-value="work"]'
+                );
+                if (work.value === "1") {
+                    return "tra";
+                }
+                if (adults >= 10) {
+                    return "gru";
+                }
+                return adults > 2 ? "ami" : adults === 2 ? "par" : "";
+            }
+
+            function setToggle(name, checked) {
+                occupancy.querySelector(
+                    `[data-occupancy-toggle="${name}"]`
+                ).checked = checked;
+                occupancy.querySelector(
+                    `[data-occupancy-toggle-value="${name}"]`
+                ).value = checked ? "1" : "0";
+            }
+
             function updateOccupancy() {
                 const adults = parseInt(inputFor("adults").value, 10) || 1;
                 const children = parseInt(inputFor("children").value, 10) || 0;
@@ -158,6 +195,13 @@ import {createCalendar, fromIso, toIso} from "@pms_website_sale/js/booking_calen
                     `${adults} ${adults === 1 ? "adulto" : "adultos"} · ` +
                     `${children} ${children === 1 ? "niño" : "niños"} · ` +
                     `${rooms} ${rooms === 1 ? "habitación" : "habitaciones"}`;
+                const selectedType = travelType(adults, children);
+                for (const button of travelButtons) {
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(button.dataset.travelType === selectedType)
+                    );
+                }
 
                 occupancy
                     .querySelectorAll("[data-occupancy-stepper]")
@@ -209,12 +253,20 @@ import {createCalendar, fromIso, toIso} from "@pms_website_sale/js/booking_calen
                 .querySelectorAll("[data-occupancy-toggle]")
                 .forEach((checkbox) => {
                     checkbox.addEventListener("change", () => {
-                        const valueInput = occupancy.querySelector(
-                            `[data-occupancy-toggle-value="${checkbox.dataset.occupancyToggle}"]`
-                        );
-                        valueInput.value = checkbox.checked ? "1" : "0";
+                        setToggle(checkbox.dataset.occupancyToggle, checkbox.checked);
+                        updateOccupancy();
                     });
                 });
+
+            for (const button of travelButtons) {
+                button.addEventListener("click", () => {
+                    inputFor("adults").value = button.dataset.adults;
+                    inputFor("children").value = button.dataset.children;
+                    inputFor("rooms").value = "1";
+                    setToggle("work", button.dataset.work === "1");
+                    updateOccupancy();
+                });
+            }
 
             occupancy
                 .querySelector("[data-occupancy-done]")

@@ -647,58 +647,6 @@
                             </section>
 
                             <section
-                                t-if="property.website_description1 or property.website_description2 or property.no_of_guests or (show_rooms and property.qty_bedroom) or (show_rooms and (property.bathroom_count or property.qty_half_bathroom)) or property.area or property.min_nights"
-                                class="amu-detail-section"
-                            >
-                                <div class="amu-detail-section-heading">
-                                    <h2>Sobre el alojamiento</h2>
-                                </div>
-                                <div
-                                    t-if="property.no_of_guests or (show_rooms and (property.qty_bedroom or property.bathroom_count or property.qty_half_bathroom)) or property.area or property.min_nights"
-                                    class="amu-property-facts"
-                                >
-                                    <div t-if="property.no_of_guests">
-                                        <i class="oi" data-icon="group" aria-hidden="true" />
-                                        <strong t-out="property.no_of_guests" />
-                                        <span>Huéspedes</span>
-                                    </div>
-                                    <div t-if="show_rooms and property.qty_bedroom">
-                                        <i class="oi" data-icon="bed" aria-hidden="true" />
-                                        <strong t-out="property.qty_bedroom" />
-                                        <span>Dormitorios</span>
-                                    </div>
-                                    <div
-                                        t-if="show_rooms and (property.bathroom_count or property.qty_half_bathroom)"
-                                    >
-                                        <i class="oi" data-icon="bathtub" aria-hidden="true" />
-                                        <strong t-out="property.bathroom_count or property.qty_half_bathroom" />
-                                        <span>Baños</span>
-                                    </div>
-                                    <div t-if="property.area">
-                                        <i class="oi" data-icon="open_with" aria-hidden="true" />
-                                        <strong><t t-out="property.area" /> m²</strong>
-                                        <span>Superficie</span>
-                                    </div>
-                                    <div t-if="property.min_nights">
-                                        <i class="oi" data-icon="dark_mode" aria-hidden="true" />
-                                        <strong t-out="property.min_nights" />
-                                        <span>Noches mínimas</span>
-                                    </div>
-                                </div>
-                                <div
-                                    t-if="property.website_description1"
-                                    class="amu-detail-description"
-                                    itemprop="description"
-                                    t-field="property.website_description1"
-                                />
-                                <div
-                                    t-if="property.website_description2"
-                                    class="amu-detail-description-secondary"
-                                    t-field="property.website_description2"
-                                />
-                            </section>
-
-                            <section
                                 t-if="property.partner_id"
                                 class="amu-detail-section amu-property-location"
                             >
@@ -710,19 +658,17 @@
                                     <span t-if="property.city" t-out="property.city" />
                                     <span t-if="property.state_id" t-out="property.state_id.name" />
                                 </p>
-                                <div
-                                    t-if="property.partner_id.partner_latitude and property.partner_id.partner_longitude"
-                                    class="amu-detail-map"
-                                >
+                                <div t-if="property.google_map_link()" class="amu-detail-map">
                                     <iframe
                                         title="Mapa de la propiedad"
-                                        t-attf-src="https://maps.google.com/maps?q=#{property.partner_id.partner_latitude},#{property.partner_id.partner_longitude}&amp;z=12&amp;output=embed"
+                                        t-att-src="property.google_map_link(embed=True)"
                                         loading="lazy"
                                         referrerpolicy="no-referrer-when-downgrade"
                                         allowfullscreen=""
                                     />
                                 </div>
                                 <a
+                                    t-if="property.google_map_link()"
                                     t-att-href="property.google_map_link()"
                                     class="amu-property-map-link"
                                     target="_blank"

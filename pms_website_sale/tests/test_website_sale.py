@@ -4,6 +4,8 @@ import json
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
 
+from lxml import html
+
 from odoo.tests import HttpCase, tagged
 
 
@@ -87,7 +89,8 @@ class TestWebsiteSaleControllers(HttpCase):
         self.assertIn(b"Capacidad m\xc3\xa1xima:", response.content)
         self.assertIn(b"2 personas", response.content)
         self.assertIn(self.property.website_url.encode(), response.content)
-        self.assertIn(b"Consult\xc3\xa1 fechas y tarifas", response.content)
+        self.assertIn(b"amu-property-price", response.content)
+        self.assertIn(b"por noche", response.content)
         self.assertIn(b"Ver disponibilidad", response.content)
         self.assertNotIn("Cabañas Bahía Manzano".encode(), response.content)
         self.assertIn(
@@ -95,7 +98,9 @@ class TestWebsiteSaleControllers(HttpCase):
             response.content,
         )
         self.assertIn(b"amu-property-results-header", response.content)
-        self.assertIn(b"Ordenar: Mejor para familias", response.content)
+        self.assertNotIn(b"Mejor para familias", response.content)
+        for sort in (b"price_asc", b"price_desc", b"newest", b"name"):
+            self.assertIn(b'value="%s"' % sort, response.content)
         self.assertIn(b"Ver mapa", response.content)
         self.assertNotIn(b"data-results-view", response.content)
         self.assertIn(b"class=\"amu-property-grid\"", response.content)
@@ -281,7 +286,7 @@ class TestWebsiteSaleControllers(HttpCase):
         self.assertIn(b'name="location_city"', response.content)
         self.assertIn(b'name="date_start"', response.content)
         self.assertIn(b'name="date_end"', response.content)
-        self.assertIn(b'placeholder="dd/mm/aaaa"', response.content)
+        self.assertIn(b'placeholder="Llegada"', response.content)
         self.assertIn(b'value="12/10/2026"', response.content)
         self.assertIn(b'value="15/12/2026"', response.content)
         self.assertIn(b'data-calendar="start"', response.content)
@@ -391,13 +396,106 @@ class TestWebsiteSaleControllers(HttpCase):
         self.assertIn(b"2 adultos", response.content)
         self.assertIn(b"2 ni\xc3\xb1os", response.content)
         self.assertIn(b"2 habitaciones", response.content)
-        self.assertIn(b'name="work" value="1"', response.content)
-        self.assertIn(b'name="pets" value="1"', response.content)
+        self.assertRegex(response.text, r'name="work"[^>]*value="1"')
+        self.assertRegex(response.text, r'name="pets"[^>]*value="1"')
 
         too_many_rooms = self.url_open(
             "/property?adults=2&children=2&rooms=3&guest_select=4"
         )
         self.assertNotIn(b"Searchable Hotel", too_many_rooms.content)
+
+    def _search_cards(self, **params):
+        """Cards of the results page: [(property name, price block text)]."""
+        response = self.url_open(f"/property?{urlencode(params)}")
+        self.assertEqual(response.status_code, 200)
+        return [
+            (
+                card.xpath(".//h2")[0].text_content().strip(),
+                " ".join(
+                    card.xpath(".//*[contains(@class, 'amu-property-end')]")[0]
+                    .text_content()
+                    .split()
+                ),
+            )
+            for card in html.fromstring(response.content).xpath(
+                "//article[contains(@class, 'amu-property-card')]"
+            )
+        ]
+
+    def test_search_map_links_use_the_address(self):
+        self.property.write({"street": "Calle 123", "city": "Maptown"})
+        self.authenticate(None, None)
+        page = html.fromstring(self.url_open("/property?search=Maptown").content)
+        card_link = page.xpath("//a[@class='amu-property-map']/@href")[0]
+        self.assertIn("Calle+123%2C+Maptown", card_link)
+        header_link = page.xpath("//a[@class='amu-results-action']/@href")[0]
+        self.assertIn("q=Maptown", header_link)
+
+    def test_search_shows_cheapest_matching_price_and_sorts(self):
+        self.product.taxes_id = False
+        self.property.write({"city": "Quotetown"})
+        hotel = self.env["pms.property"].create(
+            {
+                "name": "Quote Hotel",
+                "owner_id": self.partner_owner.id,
+                "website_id": self.website.id,
+                "is_published": True,
+                "city": "Quotetown",
+                "property_type": "hotel",
+            }
+        )
+        for name, capacity, price in (
+            ("Single", 1, 40),
+            ("Double", 2, 70),
+            ("Suite", 4, 310),
+        ):
+            accommodation_type = self.env["pms.accommodation.type"].create(
+                {
+                    "name": name,
+                    "property_id": hotel.id,
+                    "capacity": capacity,
+                    "price": price,
+                    "has_custom_price": True,
+                }
+            )
+            self.env["pms.room"].create(
+                {
+                    "name": name,
+                    "property_id": hotel.id,
+                    "type_id": self.env.ref("pms_base.pms_room_type_bed").id,
+                    "accommodation_type_id": accommodation_type.id,
+                }
+            )
+        self.authenticate(None, None)
+
+        # Two people do not fit in the cheapest room.
+        cards = self._search_cards(search="Quotetown", adults=2)
+        self.assertEqual(
+            [name for name, _price in cards], ["Quote Hotel", "Website Sale Property"]
+        )
+        self.assertIn("Desde", cards[0][1])
+        self.assertIn("70", cards[0][1])
+        self.assertNotIn("40", cards[0][1])
+        self.assertNotIn("Desde", cards[1][1])
+        self.assertIn("120", cards[1][1])
+
+        cards = self._search_cards(search="Quotetown", adults=2, sort="price_desc")
+        self.assertEqual(cards[0][0], "Website Sale Property")
+
+        # Only the suite hosts four people: a single price, for the whole stay.
+        cards = dict(
+            self._search_cards(
+                search="Quotetown",
+                adults=2,
+                children=2,
+                date_start=self.dates_free[0],
+                date_end=self.dates_free[1],
+            )
+        )
+        self.assertIn("5 noches · 4 personas", cards["Quote Hotel"])
+        self.assertNotIn("Desde", cards["Quote Hotel"])
+        self.assertRegex(cards["Quote Hotel"], r"1.?550")
+        self.assertIn("600", cards["Website Sale Property"])
 
     def test_check_availability_missing_dates(self):
         self.authenticate(None, None)

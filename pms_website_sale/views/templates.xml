@@ -198,15 +198,16 @@
         <t t-call="website.layout">
             <t t-set="additional_title">Buscar alojamientos</t>
             <div id="wrap" class="oe_website_sale amu-search-page">
-                <section class="amu-results">
+                <section class="amu-results-bar">
                     <form
+                        id="amu-results-search"
                         class="amu-search amu-results-search"
                         action="/property"
                         method="get"
                         role="search"
                     >
                         <div class="amu-search-field amu-search-destination">
-                            <label for="amu-results-destination">Destino</label>
+                            <label class="visually-hidden" for="amu-results-destination">Destino</label>
                             <input
                                 id="amu-results-destination"
                                 type="search"
@@ -245,13 +246,13 @@
                             />
                         </div>
                         <div class="amu-search-field amu-search-dates">
-                            <label for="amu-results-dates">Fechas</label>
+                            <label class="visually-hidden" for="amu-results-dates">Fechas</label>
                             <div class="amu-date-range">
                                 <input
                                     id="amu-results-dates"
                                     type="text"
                                     name="date_start"
-                                    placeholder="dd/mm/aaaa"
+                                    placeholder="Llegada"
                                     aria-label="Fecha de entrada"
                                     t-att-value="search_date_start"
                                     aria-haspopup="dialog"
@@ -262,7 +263,7 @@
                                 <input
                                     type="text"
                                     name="date_end"
-                                    placeholder="dd/mm/aaaa"
+                                    placeholder="Salida"
                                     aria-label="Fecha de salida"
                                     t-att-value="search_date_end"
                                     aria-haspopup="dialog"
@@ -272,7 +273,7 @@
                             </div>
                         </div>
                         <div class="amu-search-field amu-search-guests">
-                            <label>Huéspedes</label>
+                            <label class="visually-hidden" for="amu-results-guests">¿Quiénes viajan?</label>
                             <button
                                 id="amu-results-guests"
                                 class="amu-occupancy-trigger"
@@ -341,84 +342,31 @@
                             </div>
                         </div>
                         <input
-                            type="hidden"
-                            name="property_type"
-                            t-att-value="selected_property_type"
-                        />
-                        <input
                             t-if="category"
                             type="hidden"
                             name="category"
                             t-att-value="category.id"
                         />
-                        <input
-                            t-foreach="selected_amenity_ids"
-                            t-as="selected_amenity_id"
-                            type="hidden"
-                            name="amenity_ids"
-                            t-att-value="selected_amenity_id"
-                        />
                         <button class="amu-search-submit" type="submit">
-                            <span>Actualizar búsqueda</span>
-                            <i class="oi" data-icon="arrow_forward" aria-hidden="true" />
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"/>
+                                <path d="m20 20-4-4"/>
+                            </svg>
+                            <span class="visually-hidden">Buscar</span>
                         </button>
                     </form>
-
+                </section>
+                <section class="amu-results">
                     <div class="amu-results-layout">
                         <aside
                             class="amu-filter-sidebar amu-property-filters"
                             aria-label="Filtros"
                         >
-                            <form
-                                action="/property"
-                                method="get"
-                                class="amu-filter-form amu-property-filter-form"
-                            >
-                                <input
-                                    type="hidden"
-                                    name="search"
-                                    t-att-value="search_city"
-                                />
-                                <input
-                                    type="hidden"
-                                    name="location_country_id"
-                                    t-att-value="location_country_id"
-                                />
-                                <input
-                                    type="hidden"
-                                    name="location_state_id"
-                                    t-att-value="location_state_id"
-                                />
-                                <input
-                                    type="hidden"
-                                    name="location_city"
-                                    t-att-value="location_city"
-                                />
-                                <input
-                                    type="hidden"
-                                    name="date_start"
-                                    t-att-value="search_date_start"
-                                />
-                                <input type="hidden" name="date_end" t-att-value="search_date_end"/>
-                                <input
-                                    type="hidden"
-                                    name="guest_select"
-                                    t-att-value="search_guest or 2"
-                                />
-                                <input type="hidden" name="adults" t-att-value="search_adults"/>
-                                <input type="hidden" name="children" t-att-value="search_children"/>
-                                <input type="hidden" name="rooms" t-att-value="search_rooms"/>
-                                <input t-if="search_work" type="hidden" name="work" value="1"/>
-                                <input t-if="search_pets" type="hidden" name="pets" value="1"/>
-                                <input
-                                    t-if="category"
-                                    type="hidden"
-                                    name="category"
-                                    t-att-value="category.id"
-                                />
+                            <!-- Los filtros viajan con el buscador (atributo form). -->
+                            <div class="amu-filter-form amu-property-filter-form">
                                 <div class="amu-property-filter-mobile-header">
                                     <strong>Filtros</strong>
-                                    <button class="amu-property-filter-mobile-submit" type="submit">
+                                    <button class="amu-property-filter-mobile-submit" type="submit" form="amu-results-search">
                                         Ver resultados
                                     </button>
                                 </div>
@@ -432,15 +380,21 @@
                                         <button
                                             type="button"
                                             class="amu-travel-chip"
-                                            data-seg="fam"
-                                            aria-pressed="true"
+                                            data-travel-type="fam"
+                                            data-adults="2"
+                                            data-children="2"
+                                            data-work="0"
+                                            aria-pressed="false"
                                         >
                                             En familia
                                         </button>
                                         <button
                                             type="button"
                                             class="amu-travel-chip"
-                                            data-seg="par"
+                                            data-travel-type="par"
+                                            data-adults="2"
+                                            data-children="0"
+                                            data-work="0"
                                             aria-pressed="false"
                                         >
                                             En pareja
@@ -448,7 +402,10 @@
                                         <button
                                             type="button"
                                             class="amu-travel-chip"
-                                            data-seg="ami"
+                                            data-travel-type="ami"
+                                            data-adults="6"
+                                            data-children="0"
+                                            data-work="0"
                                             aria-pressed="false"
                                         >
                                             Con amigos
@@ -456,7 +413,10 @@
                                         <button
                                             type="button"
                                             class="amu-travel-chip"
-                                            data-seg="gru"
+                                            data-travel-type="gru"
+                                            data-adults="10"
+                                            data-children="0"
+                                            data-work="0"
                                             aria-pressed="false"
                                         >
                                             En grupo
@@ -464,7 +424,10 @@
                                         <button
                                             type="button"
                                             class="amu-travel-chip"
-                                            data-seg="tra"
+                                            data-travel-type="tra"
+                                            data-adults="1"
+                                            data-children="0"
+                                            data-work="1"
                                             aria-pressed="false"
                                         >
                                             Por trabajo
@@ -477,13 +440,14 @@
                                         <t t-out="search_adults + search_children" />
                                         personas de tu grupo.
                                     </strong>
-                                    Los precios ya incluyen a los chicos según su edad.
+                                    El precio es por el alojamiento completo, no por persona.
                                 </div>
                                 <fieldset class="amu-filter-group">
                                     <legend>Tipo de Habitación</legend>
                                     <label class="amu-filter-option">
                                         <input
                                             type="radio"
+                                            form="amu-results-search"
                                             name="property_type"
                                             value=""
                                             t-att-checked="not selected_property_type"
@@ -497,6 +461,7 @@
                                     >
                                         <input
                                             type="radio"
+                                            form="amu-results-search"
                                             name="property_type"
                                             t-att-value="property_type_option[0]"
                                             t-att-checked="selected_property_type == property_type_option[0]"
@@ -519,6 +484,7 @@
                                         >
                                             <input
                                                 type="checkbox"
+                                                form="amu-results-search"
                                                 name="amenity_ids"
                                                 t-att-value="amenity_option.id"
                                                 t-att-checked="amenity_option.id in selected_amenity_ids"
@@ -527,13 +493,13 @@
                                         </label>
                                     </fieldset>
                                 </div>
-                                <button class="amu-filter-submit" type="submit">
+                                <button class="amu-filter-submit" type="submit" form="amu-results-search">
                                     Aplicar filtros
                                 </button>
                                 <a class="amu-filter-reset" href="/property">
                                     Quitar filtros
                                 </a>
-                            </form>
+                            </div>
                             <div id="products_grid_before" />
                         </aside>
 
@@ -547,14 +513,32 @@
                                         <t t-out="search_city or location_city or 'todos los destinos'"/>
                                     </h1>
                                     <div class="amu-property-results-actions">
-                                        <button type="button" class="amu-results-action">
-                                            Ordenar: Mejor para familias
-                                            <i class="oi" data-icon="expand_more" aria-hidden="true"/>
-                                        </button>
-                                        <button type="button" class="amu-results-action">
+                                        <label class="amu-results-action amu-results-sort">
+                                            <span>Ordenar:</span>
+                                            <select
+                                                name="sort"
+                                                form="amu-results-search"
+                                                data-results-sort=""
+                                            >
+                                                <option
+                                                    t-foreach="property_sorts"
+                                                    t-as="property_sort"
+                                                    t-att-value="property_sort[0]"
+                                                    t-att-selected="property_sort[0] == selected_sort"
+                                                    t-out="property_sort[1]"
+                                                />
+                                            </select>
+                                        </label>
+                                        <a
+                                            t-if="destination_map_url"
+                                            t-att-href="destination_map_url"
+                                            class="amu-results-action"
+                                            target="_blank"
+                                            rel="noopener"
+                                        >
                                             <i class="oi" data-icon="map" aria-hidden="true"/>
                                             Ver mapa
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                                 <div
@@ -641,6 +625,15 @@
                                             <span
                                                 t-out="property.city or property.state_id.name or property.country_id.name or 'Ubicación no especificada'"
                                             />
+                                            <t t-set="property_map_url" t-value="property.google_map_link()" />
+                                            <a
+                                                t-if="property_map_url"
+                                                t-att-href="property_map_url"
+                                                class="amu-property-map"
+                                                target="_blank"
+                                                rel="noopener"
+                                                t-att-aria-label="'Ver mapa de %s' % property.name"
+                                            >Ver mapa</a>
                                         </p>
                                         <h2 class="amu-property-card-title">
                                             <a
@@ -699,19 +692,31 @@
                                             </span>
                                         </div>
                                     </div>
+                                    <t t-set="quote" t-value="property_quotes.get(property.id)" />
                                     <div class="amu-property-end">
-                                        <span
-                                            class="amu-property-stay"
-                                            t-out="'%s %s' % (search_adults + search_children, 'persona' if search_adults + search_children == 1 else 'personas')"
-                                        />
-                                        <span
-                                            t-if="search_date_start and search_date_end"
-                                            class="amu-property-stay"
-                                        >
-                                            <t t-out="search_date_start" />
-                                            –
-                                            <t t-out="search_date_end" />
+                                        <span class="amu-property-stay">
+                                            <t t-if="quote and quote['nights']">
+                                                <t t-out="'%s %s' % (quote['nights'], 'noche' if quote['nights'] == 1 else 'noches')" /> ·
+                                            </t>
+                                            <t t-out="'%s %s' % (search_adults + search_children, 'persona' if search_adults + search_children == 1 else 'personas')" />
+                                            <t t-if="search_rooms &gt; 1">
+                                                · <t t-out="search_rooms" /> habitaciones
+                                            </t>
                                         </span>
+                                        <t t-if="quote">
+                                            <span class="amu-property-price">
+                                                <small t-if="quote['is_from']">Desde</small>
+                                                <strong
+                                                    t-out="quote['price']"
+                                                    t-options="{'widget': 'monetary', 'display_currency': quote['currency']}"
+                                                />
+                                            </span>
+                                            <span class="amu-property-stay">
+                                                <t t-if="quote['nights']">Total de la estadía</t>
+                                                <t t-else="">por noche</t>,
+                                                impuestos incluidos
+                                            </span>
+                                        </t>
                                         <span t-else="" class="amu-property-stay">
                                             Consultá fechas y tarifas
                                         </span>

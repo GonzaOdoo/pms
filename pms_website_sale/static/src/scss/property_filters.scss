@@ -159,6 +159,17 @@
     cursor: pointer;
 }
 
+a.amu-results-action {
+    text-decoration: none;
+}
+
+.amu-property-map {
+    margin-left: 8px;
+    color: var(--amu-sea);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .amu-active-filter {
     min-height: 40px;
     border-color: var(--amu-ink);
@@ -395,5 +406,159 @@
 
     .amu-property-card .amu-property-link {
         align-self: stretch;
+    }
+}
+
+.amu-results-sort {
+    margin: 0;
+}
+
+.amu-results-sort:focus-within {
+    outline: 2px solid var(--amu-sea);
+    outline-offset: 2px;
+}
+
+.amu-results-sort select {
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.amu-property-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+    color: var(--amu-ink);
+    font-family: "AMU Oswald", sans-serif;
+}
+
+.amu-property-price small {
+    color: #62676b;
+    font-size: 15px;
+}
+
+.amu-property-price strong {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+/* Buscador de resultados: una sola píldora, como en la maqueta. */
+.amu-results-bar {
+    position: relative;
+    z-index: 10;
+    padding: 12px 0;
+    border-bottom: 1px solid #e4d8c1;
+    background: #fff;
+}
+
+.amu-search.amu-results-search {
+    width: #{'min(1320px, calc(100% - 48px))'};
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.4fr) auto;
+    align-items: center;
+    gap: 0;
+    margin: 0 auto;
+    padding: 5px 5px 5px 8px;
+    border: 1.5px solid #cfc2a8;
+    border-radius: 999px;
+    box-shadow: none;
+}
+
+.amu-results-search .amu-search-field {
+    display: block;
+    padding: 4px 18px;
+    border: 0;
+}
+
+.amu-results-search .amu-search-field + .amu-search-field {
+    border-left: 1px solid #cfc2a8;
+}
+
+.amu-results-search .amu-search-field input,
+.amu-results-search .amu-occupancy-trigger {
+    min-height: 32px;
+    padding: 0;
+    font-size: 16px;
+}
+
+.amu-results-search .amu-search-destination input {
+    font-weight: 600;
+}
+
+.amu-results-search .amu-occupancy-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.amu-results-search .amu-location-suggestions,
+.amu-results-search .amu-occupancy-popover {
+    border-radius: 16px;
+}
+
+.amu-results-search .amu-search-submit {
+    width: 46px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: #1d4066;
+}
+
+.amu-results-search .amu-search-submit:hover,
+.amu-results-search .amu-search-submit:focus-visible {
+    background: #142e4b;
+}
+
+.amu-results-search .amu-search-submit svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+}
+
+@media (max-width: 767.98px) {
+    .amu-search.amu-results-search {
+        width: calc(100% - 32px);
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 6px;
+        border-radius: 24px;
+    }
+
+    .amu-results-search .amu-search-field {
+        padding: 8px 12px;
+    }
+
+    .amu-results-search .amu-search-destination,
+    .amu-results-search .amu-search-dates {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid #e4d8c1;
+    }
+
+    .amu-results-search .amu-search-field + .amu-search-field {
+        border-left: 0;
+    }
+
+    /* El panel de huéspedes se alinea con todo el buscador. */
+    .amu-results-search .amu-search-guests {
+        position: static;
+    }
+}
+
+@media (max-width: 639.98px) {
+    .amu-property-price {
+        justify-content: flex-start;
     }
 }

@@ -45,7 +45,15 @@ class TestPmsWebsite(PmsBaseCase):
     def test_property_google_map_link(self):
         link = self.property.google_map_link()
         self.assertIn("maps.google.com", link)
-        self.assertIn("33.0", link)
+        self.assertIn("1+Main+St%2C+Testville", link)
+        self.assertNotIn("output=embed", link)
+        self.assertIn("output=embed", self.property.google_map_link(embed=True))
+
+    def test_property_google_map_link_without_address(self):
+        self.property.partner_id.write(
+            {"street": False, "city": False, "state_id": False}
+        )
+        self.assertFalse(self.property.google_map_link())
 
     def test_amenity_is_main_amenity(self):
         amenity = self.env["pms.amenity"].create({"name": "WiFi"})
